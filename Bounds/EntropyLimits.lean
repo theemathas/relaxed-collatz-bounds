@@ -34,6 +34,37 @@ private theorem threshold {c ε : ℝ} (hc : 0 < c) (he : 0 < ε) (K : ℝ) :
   rw [mul_zero] at h
   exact ((eventually_ge_atTop 1).and (h.eventually (gt_mem_nhds he))).exists
 
+theorem negligible_iff (P : ℕ → Prop) : Negligible P ↔ ZeroDensity P := by
+  have h (N : ℕ) : mass (N+1) (fun x => 0 < x ∧ P x) =
+      ((Finset.Icc 1 N).filter P).card := by
+    unfold mass
+    congr 2
+    ext x
+    simp only [Finset.mem_filter,Finset.mem_range,Finset.mem_Icc]
+    by_cases hp : P x <;> simp [hp]
+    omega
+  unfold Negligible ZeroDensity
+  simp only [h]
+
+/-- Freeze a barrier, ignoring an initial segment whose length can depend on it. -/
+theorem transfer {P : ℕ → Prop} {Q : ℕ → ℕ → Prop} {a K : ℝ} (ha : 0 < a)
+    (h : ∀ z N : ℕ, 1 ≤ z → mass N (fun x => ¬Q z x) ≤ (N:ℝ)*K*exp (-a*z))
+    (hp : ∀ z : ℕ, 1 ≤ z → ∀ᶠ x : ℕ in atTop, Q z x → P x) :
+    ZeroDensity (fun x => ¬P x) := by
+  rw [←negligible_iff]
+  apply negligible
+  intro ε he
+  obtain ⟨z,hz,hze⟩ := threshold ha (half_pos he) K
+  obtain ⟨M,hM⟩ := eventually_atTop.1 (hp z hz)
+  refine ⟨M,fun N hn => ?_⟩
+  refine le_trans (mass_mono le_rfl ?_) ((mass_or (N+1) (fun x => x < M) _).trans
+    (add_le_add (mass_small _ _) ((h z (N+1) hz).trans ?_)))
+  · exact fun x _ hx => or_iff_not_imp_left.mpr fun hm => mt (hM x (le_of_not_gt hm)) hx.2
+  · have hn' : (↑(N+1:ℕ):ℝ) ≤ 2*N := by exact_mod_cast (show N+1 ≤ 2*N by omega)
+    rw [mul_assoc]
+    linarith only [mul_le_mul_of_nonneg_left hze.le (Nat.cast_nonneg (α:=ℝ) (N+1)),
+      mul_le_mul_of_nonneg_left hn' he.le]
+
 /-- Every divergence rate works in the individual ordinary time window. -/
 theorem ordinary {C : ℝ} (hc : benchmark < C) {f : ℕ → ℝ}
     (hf : Tendsto f atTop atTop) :
