@@ -46,7 +46,7 @@ private theorem join (hf : Flat T H) (hp : Stable P)
     (hD : d ≤ D) (hD' : D ≤ 2*d)
     (hi : 0 < I) (hl : 100*I^2 ≤ d) (hu : d ≤ 400*I^2)
     (hj : u ≤ I) (hk : v ≤ I)
-    (hr : Ready d) (hr' : Ready D) (hT : T ≤ d)
+    (hr : Ready d) (hr' : Ready D) (hT : T ≤ 2^d)
     (hd : 1/(d:ℝ) ≤ H/10000)
     (hz : |(log N-log M)-((D:ℝ)-d)*drift-((u:ℝ)-v)*log 2| ≤ H/100) :
     freq P N ≤ freq P M + (1-1/1000)*H := by
@@ -54,7 +54,8 @@ private theorem join (hf : Flat T H) (hp : Stable P)
   obtain ⟨t,ht,ht'⟩ := lower_clock hr hm hp hi hl (by omega) hk
   have hs₀ := next_large hn hs
   have ht₀ := next_large hm ht
-  have hf' := hf _ _ ((hT.trans hD).trans hs₀.le) (hT.trans ht₀.le) P hp
+  have hh := hT.trans (Nat.pow_le_pow_right (by decide) hD)
+  have hf' := hf _ _ (hh.trans (next_pow hn hs)) (hT.trans (next_pow hm ht)) P hp
   have hcs := freq_compl P (Nat.zero_lt_of_lt hs₀)
   have hc := freq_compl P (lt_of_lt_of_le (by positivity) hn)
   have he : ∑ i ∈ range I, (1-H/2) ≤
@@ -76,17 +77,16 @@ private theorem join (hf : Flat T H) (hp : Stable P)
     (pow_le_pow_left₀ (by positivity) (by exact_mod_cast hD) _)).trans hd'
   linarith only [hf',hs',ht',hd',hD₀,hcs,hc,hw,show 0 ≤ 1/(d:ℝ)^2 by positivity]
 
-theorem join_at (hf : Flat T H) (h : 0 < H) :
-    ∃ R : ℕ, 1 ≤ R ∧ ∀ M N : ℕ, R ≤ M → M ≤ N → Near M N →
-      ∀ P, Stable P → freq P N ≤ freq P M + (1-1/1000)*H := by
-  obtain ⟨K,hK⟩ := match_phase (by positivity : 0<H/100)
-  obtain ⟨B,hB⟩ := eventually_atTop.1 ready_large
-  obtain ⟨A,hA⟩ := exists_nat_gt (10000/H)
-  let S := 100+B+T+A+2*K+400*K^2
-  refine ⟨2^(4000*S),one_le_pow₀ (by decide),?_⟩
+def Neighbor (R : ℕ) (H : ℝ) : Prop :=
+  ∀ M N : ℕ, R ≤ M → M ≤ N → Near M N →
+    ∀ P, Stable P → freq P N ≤ freq P M + (1-1/1000)*H
+
+theorem join_horizon {S K : ℕ} (hf : Flat T H) (hK : Matched K (H/100))
+    (hs : 100 ≤ S) (hs' : T ≤ 2^S) (hr : ∀ d ≥ S, Ready d)
+    (hk : 2*K ≤ S) (hk' : 400*K^2 ≤ S) (hε : 1/(S:ℝ) ≤ H/10000) :
+    Neighbor (2^(4000*S)) H := by
   intro M N hR hMN hn P hp
-  obtain ⟨d,hd,hm,_,hl⟩ := horizon (by decide : 0<4000) (by unfold S;omega) hR
-  unfold S at hd
+  obtain ⟨d,hd,hm,_,hl⟩ := horizon (by decide : 0<4000) (by omega) hR
   have hm' : 0 < M := lt_of_lt_of_le (by positivity) hR
   have hz : 0 ≤ log N-log M := sub_nonneg.mpr
     (log_le_log (Nat.cast_pos.mpr hm') (by exact_mod_cast hMN))
@@ -97,15 +97,28 @@ theorem join_at (hf : Flat T H) (h : 0 < H) :
   obtain ⟨D,u,v,hD,hD',hu,hv,he⟩ := hK d (by omega) _ hz hz'
   obtain ⟨I,hi,hil,hiu⟩ := common_width d (by omega)
   have hki : K ≤ I := by nlinarith
-  have hd' : 1/(d:ℝ) ≤ H/10000 := by
-    have hp' : 0 < d := by omega
-    have ha : (A:ℝ) ≤ d := by exact_mod_cast (show A≤d by omega)
-    rw [div_le_div_iff₀ (by positivity) (by norm_num)]
-    linarith only [(div_lt_iff₀ h).mp hA,mul_le_mul_of_nonneg_left ha h.le]
+  have hd' : 1/(d:ℝ) ≤ H/10000 := (one_div_le_one_div_of_le
+    (by exact_mod_cast (show 0<S by omega)) (by exact_mod_cast hd)).trans hε
   exact join hf hp ((Nat.pow_le_pow_right (by decide : 0<2)
     (show 1000*D ≤ 4000*d by omega)).trans (hm.trans hMN))
     ((Nat.pow_le_pow_right (by decide : 0<2) (show 1000*d ≤ 4000*d by omega)).trans hm)
     hD hD' hi hil hiu (hu.trans hki) (hv.trans hki)
-    (hB _ (by omega)) (hB _ (by omega)) (by omega) hd' he
+    (hr _ hd) (hr _ (hd.trans hD)) (hs'.trans
+      (Nat.pow_le_pow_right (by decide) hd)) hd' he
+
+theorem join_at (hf : Flat T H) (h : 0 < H) :
+    ∃ R : ℕ, 1 ≤ R ∧ Neighbor R H := by
+  obtain ⟨K,hK⟩ := match_phase (by positivity : 0<H/100)
+  obtain ⟨B,hB⟩ := eventually_atTop.1 ready_large
+  obtain ⟨A,hA⟩ := exists_nat_gt (10000/H)
+  let S := 100+B+T+A+2*K+400*K^2
+  have hd : 1/(S:ℝ) ≤ H/10000 := by
+    have hp : 0 < S := by unfold S;omega
+    have ha : (A:ℝ) ≤ S := by exact_mod_cast (show A≤S by unfold S;omega)
+    rw [div_le_div_iff₀ (by positivity) (by norm_num)]
+    linarith only [(div_lt_iff₀ h).mp hA,mul_le_mul_of_nonneg_left ha h.le]
+  have ht : T < 2^S := lt_of_le_of_lt (show T ≤ S by unfold S;omega) Nat.lt_two_pow_self
+  exact ⟨_,one_le_pow₀ (by decide),join_horizon hf hK (by unfold S;omega) ht.le
+    (fun d hd => hB d (by unfold S at hd;omega)) (by unfold S;omega) (by unfold S;omega) hd⟩
 
 end Bounds.Basin

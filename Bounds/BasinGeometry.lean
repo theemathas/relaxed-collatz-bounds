@@ -56,14 +56,16 @@ theorem horizon (hK : 0 < K) (hT : 1 ≤ T) (hn : 2^(K*T) ≤ N) :
   exact ⟨d,hd,h₁,by linarith only [h₃,mul_le_mul_of_nonneg_left hl hz],
     by linarith only [h₄,mul_le_mul_of_nonneg_left hu hz]⟩
 
-theorem next_large (hN : 2^(1000*d) ≤ N) (hs : s ∈ good d (1/10)) :
-    d < nextN N d s := by
+theorem next_pow (hN : 2^(1000*d) ≤ N) (hs : s ∈ good d (1/10)) :
+    2^d ≤ nextN N d s := by
   have hs' := mem_range.mp (mem_filter.mp hs).1
-  apply lt_of_lt_of_le (Nat.lt_two_pow_self)
   apply (Nat.le_div_iff_mul_le (by positivity)).mpr
   rw [←pow_add]
   exact le_trans ((Nat.pow_le_pow_right (by decide : 0<2)
     (show d+s ≤ 1000*d by omega)).trans hN) (Nat.le_mul_of_pos_left _ (by positivity))
+
+theorem next_large (hN : 2^(1000*d) ≤ N) (hs : s ∈ good d (1/10)) :
+    d < nextN N d s := Nat.lt_two_pow_self.trans_le (next_pow hN hs)
 
 theorem next_log (hN : 2^(1000*d) ≤ N) (hd : 0 < d) (hs : s ∈ good d (1/10)) :
     log (nextN N d s) ≤ log N + (d:ℝ)*log 3 - s*log 2 ∧

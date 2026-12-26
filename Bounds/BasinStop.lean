@@ -64,36 +64,43 @@ private theorem descend :
     change freq P X ≤ _ at he
     exact ⟨Y,hY,h₃,by linarith only [he,h₄,h₅]⟩
 
-private theorem contract {T : ℕ} {H : ℝ} (hf : Flat T H) (h : 0 < H) :
-    ∃ R : ℕ, Flat R ((1-1/2000)*H) := by
-  obtain ⟨A,hA,h₀⟩ := join_at hf h
+theorem globalize : ∃ B : ℕ, 1 ≤ B ∧ ∀ R : ℕ, B ≤ R → ∀ H : ℝ, 0 < H →
+    2000/H ≤ log R → Neighbor R H → Flat R ((1-1/2000)*H) := by
   obtain ⟨B,hB⟩ := descend
-  obtain ⟨C,hC⟩ := eventually_atTop.1
-    ((tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R:=ℝ))).eventually
-      (eventually_ge_atTop (2000/H)))
-  let R := A+B+C
-  have hR : 1 ≤ R := by unfold R; omega
+  refine ⟨B+1,by omega,?_⟩
+  intro R hR H h hu h₀
   have high (M N : ℕ) (hm : R ≤ M) (hn : M ≤ N) (P) (hp : Stable P) :
       freq P N ≤ freq P M + (1-1/2000)*H := by
-    have ha : A ≤ M := by unfold R at hm;omega
-    have hb : B ≤ M := by unfold R at hm;omega
-    have hc : 2000/H ≤ log M := hC M (by unfold R at hm;omega)
+    have hr : 0 < R := by omega
+    have hb : B ≤ M := by omega
+    have hc : 2000/H ≤ log M :=
+      hu.trans (log_le_log (by positivity) (by exact_mod_cast hm))
     have hl : 0 < log M := lt_of_lt_of_le (by positivity) hc
     have ht : 1/log M ≤ H/2000 := by
       rw [div_le_div_iff₀ hl (by norm_num)]
       linarith only [(div_le_iff₀ h).mp hc]
-    have hm' : 0 < M := hA.trans ha
+    have hm' : 0 < M := hr.trans_le hm
     have hn' : 0 < N := hm'.trans_le hn
     have hl' := hl.trans_le (log_le_log (Nat.cast_pos.mpr hm') (Nat.cast_le (α:=ℝ) |>.mpr hn))
     obtain ⟨X,hX,hx,he⟩ := hB M hb hl N hn _ hp.compl
     linarith only [freq_compl P (hm'.trans_le hX),freq_compl P hn',he,
-      h₀ M X ha hX hx P hp,ht,show 0 ≤ 1/log N by positivity]
-  refine ⟨R,?_⟩
+      h₀ M X hm hX hx P hp,ht,show 0 ≤ 1/log N by positivity]
+  have hr : 0 < R := by omega
   intro M N hm hn P hp
   rcases le_total N M with h'|h'
   · exact high N M hn h' P hp
-  linarith only [freq_compl P (hR.trans hm),freq_compl P (hR.trans hn),
+  linarith only [freq_compl P (hr.trans_le hm),freq_compl P (hr.trans_le hn),
     high M N hm h' _ hp.compl]
+
+private theorem contract {T : ℕ} {H : ℝ} (hf : Flat T H) (h : 0 < H) :
+    ∃ R : ℕ, Flat R ((1-1/2000)*H) := by
+  obtain ⟨A,_,h₀⟩ := join_at hf h
+  obtain ⟨B,_,hB⟩ := globalize
+  obtain ⟨C,hC⟩ := eventually_atTop.1
+    ((tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R:=ℝ))).eventually
+      (eventually_ge_atTop (2000/H)))
+  refine ⟨A+B+C,hB _ (by omega) _ h (hC _ (by omega)) ?_⟩
+  exact fun M N hm => h₀ M N (by omega)
 
 theorem odd_uniform {ε : ℝ} (he : 0 < ε) :
     ∃ T : ℕ, ∀ M N : ℕ, T ≤ M → T ≤ N → ∀ P, Stable P →
