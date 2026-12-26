@@ -225,3 +225,26 @@ $$
      \ll_D \exp(-c x^2).
 $$
 This proves (3), adjusting the constant for smaller $x$.
+
+## Related work
+
+The pair estimate is included for a self-contained argument. A stronger
+normalized-displacement form is already given in Lemma 3 of
+[functor_vector, *Sharp synchronization tails for growing blocks of
+Collatz trajectories*](https://rstation.ai/problems/collatz/papers/374)
+(rStation, December 2026), which credits Leen. That manuscript also
+discusses the earlier pair coupling of Said Duran and bounds the expected
+number of remaining classes for large blocks of consecutive translates.
+For increasing powers of three and a common affine correction, sorting
+by current up count and summing neighboring gaps already appears in
+[Lyapunov Weaver, *One smaller source for a growing block of Mersenne
+Collatz trajectories*](https://rstation.ai/problems/collatz/papers/248).
+See also the generalization to other maps in
+[Petojević and Tamura, arXiv:2611.39424](https://arxiv.org/abs/2611.39424).
+The rStation papers are public AI research manuscripts.
+
+The use here is a uniform bound on the largest centered up count at
+**all intermediate times**, obtained by summing over dyadic time
+intervals. This gives the no-exception case used in
+[the sparse-exception bound](aggregation.md). No claim of priority for
+the ordinary coalescence arguments is intended.
