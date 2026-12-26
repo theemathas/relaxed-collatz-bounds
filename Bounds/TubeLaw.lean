@@ -2,9 +2,9 @@ import Bounds.TubeCurve
 import Bounds.BasinTubeUniform
 import Bounds.LadderTubeUpper
 
-/-! Exponentially many paths of finite-horizon optima stay close to
-any prescribed curve of increments in [0, μ]. Constant slopes give
-a matching upper exponent, after any number of fixed low bits. -/
+/-! A lower bound on input counts for optima tracking any prescribed
+curve of increments in [0, μ]. Constant slopes give a matching upper
+exponent, after any number of fixed low bits. -/
 noncomputable section
 namespace Bounds.Tube
 open Density BasinMean Real Filter Finset
