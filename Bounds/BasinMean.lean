@@ -114,12 +114,14 @@ private theorem avg_layer (n : ℕ) (g : ℕ → ℕ) (hg : ∀ x, g x ≤ n) (f
   rw [mass_eq,sum_mul]
   exact sum_congr rfl fun i _ => by by_cases h : g i ≤ t <;> simp [h]
 
-theorem decreasing (hc : 1 ≤ C) (hd : Domination C) (h : d < 2^i)
-    (n : ℕ) {f : ℕ → ℝ} (hf : Antitone f) (hn : 0 ≤ f n) :
+theorem decreasing_at (hc : 1 ≤ C) (i n d : ℕ)
+    (hd : ∀ t : ℕ, mass (2^n) (fun x => best (i+n) (d+2^i*x) ≤ best i d+t) ≤
+      C * mass (2^n) (fun x => best n x ≤ t))
+    {f : ℕ → ℝ} (hf : Antitone f) (hn : 0 ≤ f n) :
     avg n (fun x => f (count i n d x)) ≤ C*avg n (fun x => f (best n x)) := by
   have hu (t : ℕ) : mass (2^n) (fun x => count i n d x ≤ t) ≤
       C * mass (2^n) (fun x => best n x ≤ t) := by
-    apply le_trans _ (hd i n d t h)
+    apply le_trans _ (hd t)
     exact mass_mono le_rfl (fun x _ hx => (count_add i n d x).symm.le.trans
       (Nat.add_le_add_left hx _))
   rw [avg_layer n _ (count_bound i n d),avg_layer n _ (best_bound n),mul_add,←mul_div_assoc]
@@ -129,5 +131,10 @@ theorem decreasing (hc : 1 ≤ C) (hd : Domination C) (h : d < 2^i)
   refine sum_le_sum fun t _ => ?_
   rw [←mul_assoc]
   exact mul_le_mul_of_nonneg_right (hu t) (sub_nonneg.mpr (hf (Nat.le_succ _)))
+
+theorem decreasing (hc : 1 ≤ C) (hd : Domination C) (h : d < 2^i)
+    (n : ℕ) {f : ℕ → ℝ} (hf : Antitone f) (hn : 0 ≤ f n) :
+    avg n (fun x => f (count i n d x)) ≤ C*avg n (fun x => f (best n x)) :=
+  decreasing_at hc i n d (fun t => hd i n d t h) hf hn
 
 end Bounds.BasinMean
