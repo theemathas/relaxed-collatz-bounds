@@ -72,6 +72,16 @@ definitions of a step and density conventions all matter here.
   [the Brownian note](recurrence/brownian.md) for the random matrix
   inputs and normalization.
 
+* For the sign convention on ordinary orbits and summability of
+  reciprocal heights compare [Nikzad, Frinkle and Bagherzadeh](https://hexagonmath.org/pdf/2611.00033)
+  and [the MathOverflow discussion](https://mathoverflow.net/questions/513539/is-it-known-that-a-divergent-collatz-trajectory-must-have-summable-reciprocals).
+  The [charge comparison](recurrence/charge.md) needs a uniform
+  bound for simple optimizers under arbitrary exception caps.
+* For normal inputs to ordinary Collatz see the comparisons in
+  [the normality note](audit/normal.md), including
+  [rStation 40](https://rstation.ai/problems/collatz/papers/40).
+  Our question concerns the best gain over all legal words.
+
 ## Diophantine context
 
 * The fixed-dimensional Subspace Theorem in

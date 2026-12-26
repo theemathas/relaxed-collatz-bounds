@@ -141,7 +141,9 @@ $$
 $$
 For $\rho<\rho_*$ and every fixed $C_2$, the probability of
 $T_\rho\le C_2L$ is $O(N^{-c})$. We make no assertion at equality.
-We also make no assertion below threshold with arbitrary length.
+The [polynomial obstruction](power.md#3-nonempty-loops-and-pairs)
+strengthens this conclusion to a cutoff $N^\eta$ for some $\eta>0$.
+The case of arbitrary length below threshold remains open.
 
 For the upper bound take one allocation in (5) approximating the
 infimum and concatenate optimal paths through 1. Both endpoints have

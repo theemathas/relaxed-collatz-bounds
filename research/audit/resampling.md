@@ -118,7 +118,7 @@ Telescope from $n$ down to $m$ by factors near $0.9$, using $i=\max(m,\lceil 0.9
 Let $\mathcal U_X$ mean the uniform distribution on the odd integers of $[X,2X)$, for real $X\ge2$, and $\mathcal D_{j,X}$ the law of $(B_j(x),T^j x)$ when $x\sim\mathcal U_X$. Define for odd positive $y$
 
 $$
- [\mathcal L_{j,X}P](b,y)=
+ \bigl[\mathcal L_{j,X}P\bigr] (b,y)=
  \frac{2^{b+1}}{X}\,
  {\bf1}_{X\le 2^b y/3^j<2X}\,
  P(b,y\bmod 3^j).
@@ -173,7 +173,7 @@ The sum is a subprobability. Its summands use a fresh uniform odd integer at the
 To prove this, first restrict to $b\le Q$. Lemma 2 allows replacement of $\mathcal D_{h,X}$ by $\mathcal L_{h,X}P_h$. Lemma 1 and the column bound then allow $P_h$ to be replaced by
 
 $$
- [\Pi_m P_h](b,v)=3^{-d}\sum_{s\le b}\Pr(S_d=s)\,
+ \bigl[\Pi_m P_h\bigr] (b,v)=3^{-d}\sum_{s\le b}\Pr(S_d=s)\,
                             P_m(b-s,v\bmod3^m).
 $$
 

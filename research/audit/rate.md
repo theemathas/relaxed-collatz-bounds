@@ -70,7 +70,7 @@ Words are in reverse chronological order, starting at the terminal state. Concat
 For functions $g$ of residues modulo $3^\ell$, use normalized counting measure in $L^1$ and take the supremum in $L^\infty$. Regard a function on a coarser modulus as a function on a finer one by reduction. Define
 
 $$
- [\mathcal T_w g](y)=3^j p_t(w)\,
+ \bigl[\mathcal T_w g\bigr] (y)=3^j p_t(w)\,
  {\bf1}_{y\equiv V(w)\bmod 3^j}\ g((y-V(w))/\omega(w)).
 $$
 
@@ -257,7 +257,7 @@ For divisibility of block lengths set $r_0=L/I$, $d=2\lceil r_0^{1/4}/2\rceil$, 
 We first show
 $$
  \sum_{\substack{y_0\le y\le 3 y_0\\ y\ {\rm odd}}}
-   [\mathcal A_{J_0}\rho_r](y)\ \ge\ y_0 L^{-2}                  \tag{11}
+   \bigl[\mathcal A_{J_0}\rho_r\bigr] (y)\ \ge\ y_0 L^{-2}                  \tag{11}
 $$
 for large $L$. This is a short initial segment in *reverse* order. We use the fair coupling to find many compatible words of length $m=(J_0+1)r$ for this purpose.
 
