@@ -25,7 +25,7 @@ $$
 where $1\le\Delta\le\log_2 q$. Write
 $$
  Y=\Delta+\log_2 W_1,\qquad D=Y/\Delta,\qquad
- F=\ln(2+Y+\log_2 q).
+ F=\ln(2+D+(\log_2 q)/Y).
 $$
 
 **Theorem.** On any sequence with $Y\to\infty$ and
@@ -108,10 +108,10 @@ $$
 
 ### Separation at the rational power ratio
 
-For every irreducible integral factor $G$ of $Q$ with degree $s$
-we claim
+Write $J=Y/m+\ln m$. For each irreducible integral factor $G$
+of $Q$ with degree $s$ we claim
 $$
-       -\ln|G(r)|\ll s^4 F^2(1+\mathfrak m(G)).                 \tag{4}
+       -\ln|G(r)|\ll s^4(F+\ln m)^2 J.                 \tag{4}
 $$
 Only factors of positive degree are needed. Take a root $z$ of
 $G$ closest to $r$. If the distance is at least $1/10$ this is
@@ -125,15 +125,21 @@ omitting the last term if $z=1$. By
 [Matveev, Corollary 2.3](https://www.mathnet.ru/links/11696330cc866d273c92c771a63da235/im314_eng.pdf#page=3)
 ([DOI](https://doi.org/10.1070/IM2000v064n06ABEH000314)),
 $$
-       -\ln|\Lambda|\ll s^4 F^2(1+\mathfrak m(G)).
+       -\ln|\Lambda|\ll s^4(F+\ln m)^2 J.
 $$
-Indeed the number field has degree $s$ and the three modified
-height parameters can be taken to be $O(s),O(s)$ and
-$O(1+\mathfrak m(G))$ since the absolute logarithmic height
-of $z$ is $\mathfrak m(G)/s$. The additional degree factor is
-$s^2$ and both logarithmic factors are $O(F)$ by the bound
-on $l$ and $t,v=O(\log q)$. This version applies without an
-independence hypothesis. Since $|\Lambda|\ll|r-z|$ this gives
+Indeed the number field has degree $s$ and for $z\ne1$ the three modified
+height parameters for $2,3,z$ can be taken comparable to $s,s,J$
+respectively. For the third use that the absolute logarithmic
+height of $z$ is $\mathfrak m(G)/s\le \mathfrak m(Q)/s=O(J/s)$.
+The additional degree factor is $s^2$. Importantly, take the
+parameter $B$ of equation (1.3) in that reference. Since $\log z$
+has coefficient $-1$ and is last, $B\ll1+s(\log_2 q)/J$ and
+both logarithmic factors are $O(F+\ln m)$, using $s\le d$ and
+$J\ge Y/m$. This version applies without an independence
+hypothesis. When $z=1$ the two-logarithm bound with constant
+height parameters instead gives
+$-\ln|\Lambda|\ll\ln(2+\log_2 q)\ll F+\ln m+\ln(Y/m)$,
+which suffices too. Since $|\Lambda|\ll|r-z|$ this gives
 the needed bound for the closest root.
 
 To avoid paying again at each conjugate, let $a$ be the leading
@@ -151,9 +157,12 @@ proves (4).
 
 Sum (4) with multiplicity, using $\sum s=l$, to find
 $$
- -\ln|Q(r)|\ll d^4 F^2 (1+\mathfrak m(Q))
-       \ll D^4 F^2(1+Y/m+\ln m)=o(Y).
+ -\ln|Q(r)|\ll d^4(F+\ln m)^2 J=o(Y).
 $$
+For the last estimate write $m=D^4 F^2 u$ with $u\to\infty$,
+so $D^4(F+\ln m)^2/m=O((1+\ln u)^2/u)=o(1)$.
+Also $D^4(F+\ln m)^2\ln m\le D^4(F+\ln Y)^3=o(Y)$
+by writing $Y=D^4 F^3 w$ with $w\to\infty$.
 This contradicts (3) and proves the theorem.
 
 ## 2. A missing arc among the exponents
@@ -167,7 +176,7 @@ with $X=\log_2 x$ large, positive integers $x,M$, integral
 coefficients, nonnegative exponents and $\alpha=\log_2 3$.
 Suppose $1\le G\le v\le X$ are integers satisfying
 $$
-    \left(\frac XG\right)^5\ln^3 X=o(X),\qquad M=o(G).          \tag{5}
+    \left(\frac XG\right)^5\ln^3(2+X/G)=o(X),\qquad M=o(G).          \tag{5}
 $$
 Suppose for some $0\le u\le v-G$ every relevant shifted residue
 obeys
@@ -179,14 +188,14 @@ a circular gap of size at least $G$ modulo $v$.
 
 **Corollary.** Under (5)–(6),
 $$
-                   B=O\big(v(X/G)^4\ln^2 X\big).                \tag{7}
+                   B=O\big(v(X/G)^4\ln^2(2+X/G)\big).                \tag{7}
 $$
 
 Assume to the contrary that the ratio in (7) is unbounded and
 pass to a sequence on which it tends to infinity. Choose an integer
 $m$ with
 $$
-      (X/G)^4\ln^2 X=o(m),\qquad m=o(G),\qquad mv\le B .
+      (X/G)^4\ln^2(2+X/G)=o(m),\qquad m=o(G),\qquad mv\le B .
 $$
 This is possible by (5). Let $t$ be nearest to $v/\alpha$,
 $p=3^t$, $q=2^v$. In particular $p/q\in[1/3,3]$.
@@ -221,8 +230,8 @@ $$
 are integers satisfying $q W_{j+1}=p W_j+C_j$. Also
 $x'=2^{X+v-G+O(M+m)}$, so $W_1>0$ with
 $\log_2 W_1=X-G+O(M+m)$. The theorem applies with
-$\Delta=G/2$, $Y\asymp X$, $D\asymp X/G$ and $F\asymp\ln X$.
-It gives $m=O((X/G)^4\ln^2 X)$, a contradiction.
+$\Delta=G/2$, $Y\asymp X$, $D\asymp X/G$ and $F\asymp\ln(2+X/G)$.
+It gives $m=O((X/G)^4\ln^2(2+X/G))$, a contradiction.
 
 For example, fix $\eta\in(0,1/5)$ and take
 $v=\lfloor X\rfloor$, $G=\lceil X^{1-\eta}\rceil$,
@@ -230,7 +239,7 @@ $M\asymp X^{1/3}$. If $\eta<1/12$ and there is such an empty arc,
 the cost of the block in the [path input](halving.md#path-input)
 is $O(X^{1+4\eta}\ln^2 X)$, strictly below the direct
 $O(X^{4/3})$ bound. For a fixed positive proportion $G/v$
-this improves to $O(X\ln^2 X)$ even if the exponents cover
+this improves to $O(X)$ even if the exponents cover
 most residues modulo $v$.
 
 The same calculation for ternary congruences uses bit weights
