@@ -223,8 +223,8 @@ $10z\le\ln N\le 2000z$ with total extra probability cost at most $1/z$
 on odd inputs. On that band the ordinary running bound gives both
 $S_1(x)=r\ln x+O_u(\sqrt z)$ and
 $H_y(x)=r\ln(x/y)+O_u(\sqrt z)$, except for proportion
-$O(\exp(-a u)+1/z)$ for some $a>0$. This includes the starts
-below the upper threshold. For the score comparison, the quadratic penalty
+$O(\exp(-a u)+1/z)$ for some $a>0$. The exceptional count includes
+starts below the upper threshold. For the score comparison, the quadratic penalty
 at any state dominates $r$ times its log up to an absolute constant.
 A visit to $2^u$ gives an upper bound. If the minimizer lies beyond
 the visit, even the elapsed time of that visit gives the necessary

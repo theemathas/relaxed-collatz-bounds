@@ -208,8 +208,9 @@ both possible successor rows modulo 1024. The invariant $133C\le100R$
 for offset $C$ is preserved after taking either first step. At the
 base it implies $R\ge133/200$ since $C\ge1/2$. The cover test permits
 missing residues $0,227,512$ only. The two integer parts differ by
-24 to 48, so at least one has a covered residue. The probabilistic
-limiting speed theorem itself is outside this formalization.
+24 to 48, so at least one has a covered residue. The resulting restart
+lemma is used in the [proof of the limiting speed](research/speed/lean.md).
+See also [the shrinking window](research/speed/tau-rate.md).
 
 ## Targets coprime to three
 
@@ -270,5 +271,6 @@ to nonunits modulo $|c|$.
   the source for $c>0$.
 
 This qualitative proof adds no native computation. It uses the upstream
-verified window criterion. The signed quantitative estimates remain
-outside Lean.
+verified window criterion. [Signed.log_saving](Bounds/LogBound.lean) gives the
+quantitative bound for each fixed integer constant, including cases
+outside the coprimality hypothesis of the qualitative criterion.
