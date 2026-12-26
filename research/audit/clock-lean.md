@@ -75,3 +75,25 @@ theorems additionally inherit `Lean.ofReduceBool` and
 endgame does not add a native checker. No new axioms or admissions
 are used. Build with `lake build Bounds.ClockTail Bounds.OrbitFinish`
 after following the repository's Lean setup instructions.
+
+## Stronger tail input
+
+[OrbitLevel.lean](../../Bounds/OrbitLevel.lean) and
+[OrbitPower.lean](../../Bounds/OrbitPower.lean) accept `OddPower C`
+in place of `OddTail C`. This strengthens the failure estimate to
+$K\exp(-cz)$ for some $c,K>0$. The dyadic transfer is unchanged.
+Summing layers against $\exp(cz/2)$ now gives a bounded exponential
+moment of `level C x`. For $R=\operatorname{suffix}(C,x)$ put
+$L=\operatorname{level}(C,x)+2$. Apply `steps_log_saving` to the
+endpoint of a successful prefix, obtaining
+$(1+\lfloor\log_2 L\rfloor)R\le K' L^2$. Hence
+$\log(2+R)\ll1+\lfloor\log_2 L\rfloor$, giving the stronger result
+$$
+\sup_{N\ge1} \frac1N\sum_{x=1}^N
+  \exp\!\left(c'\sqrt{R\log(2+R)}\right)<\infty
+$$
+for some $c'>0$. This holds as well with $R$ the minimum exception
+count. The relevant transfer declarations are `ordinary_power`,
+`level_power`, `suffix_power` and `exception_power`. The first two
+use only the three standard axioms, the last two inherit the same
+native dependencies as their polynomial versions.
