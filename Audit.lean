@@ -90,6 +90,14 @@ run_cmd do
       (``Bounds.tau_log_saving,true),
       (``Bounds.steps_log_saving,true),
       (``Bounds.all_pairs_log_saving,true),
+      (``Bounds.Ratio.avoid,false),
+      (``Bounds.Ratio.stride_gap,false),
+      (``Bounds.Ratio.stride_spread,false),
+      (``Bounds.Ratio.extract,false),
+      (``Bounds.spread,false),
+      (``Bounds.Entropy.compression,false),
+      (``Bounds.Entropy.sampled,false),
+      (``Bounds.Entropy.sparse_rank,false),
       (``Bounds.Compression.eliminate,false), (``Bounds.Compression.modular_count,false),
       (``Bounds.Compression.few_scales,false), (``Bounds.sparseBlocks,true),
       (``Bounds.runs_of_sparse,false), (``Bounds.subquadratic_of_sparse,true), (``Bounds.tau_subquadratic,true),
@@ -293,3 +301,16 @@ example : ∃ C : ℕ, ∀ L x y, 0 < x → y%3 ≠ 0 →
 #print axioms Bounds.tau_log_saving
 #print axioms Bounds.steps_log_saving
 #print axioms Bounds.all_pairs_log_saving
+
+-- A necessary low-rank configuration for long sparse expansions.
+#check Bounds.Ratio.stride_gap
+#check Bounds.Entropy.compression
+#check Bounds.Entropy.sparse_rank
+#print axioms Bounds.Ratio.avoid
+#print axioms Bounds.Ratio.stride_gap
+#print axioms Bounds.Ratio.stride_spread
+#print axioms Bounds.Ratio.extract
+#print axioms Bounds.spread
+#print axioms Bounds.Entropy.compression
+#print axioms Bounds.Entropy.sampled
+#print axioms Bounds.Entropy.sparse_rank
