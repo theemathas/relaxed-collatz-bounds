@@ -3,9 +3,10 @@ import Mathlib.Algebra.Polynomial.Div
 import Mathlib.NumberTheory.Multiplicity
 import Mathlib.Tactic.Linarith
 
-/-! Simultaneous Taylor divisibility at odd integers. One can remove a
-linear factor at an approximate root by spending a bounded number
-of bits of precision per remaining Taylor coefficient. -/
+/-! Simultaneous Taylor divisibility at odd integers. Remove each
+linear factor at a node with maximal remaining interpolation cost.
+For a multiset of geometric nodes the total loss is then linear in
+the number of nodes including repetitions. -/
 
 noncomputable section
 namespace Bounds.Entropy.Padic
@@ -18,20 +19,26 @@ private lemma dvd_pow_iff {a : ℤ} (ha : a ≠ 0) :
   rw [← Int.natAbs_dvd_natAbs,Int.natAbs_pow]
   exact padicValNat_dvd_iff_le (p := 2) (Int.natAbs_ne_zero.mpr ha)
 
-lemma strip {a b : ℤ} (ha : a ≠ 0) (hh : a.natAbs ≤ 2^c)
+lemma val_le {a : ℤ} (ha : a ≠ 0) (hh : a.natAbs ≤ 2^c) :
+    padicValNat 2 a.natAbs ≤ c := by
+  have hd : 2^(padicValNat 2 a.natAbs) ∣ a.natAbs :=
+    (padicValNat_dvd_iff_le (Int.natAbs_ne_zero.mpr ha)).mpr le_rfl
+  exact (Nat.pow_le_pow_iff_right (by decide : 1 < 2)).mp
+    ((Nat.le_of_dvd (Int.natAbs_pos.mpr ha) hd).trans hh)
+
+private lemma strip_val {a b : ℤ} (ha : a ≠ 0) (hh : padicValNat 2 a.natAbs ≤ c)
     (h : (2:ℤ)^(v+c) ∣ a*b) : (2:ℤ)^v ∣ b := by
   by_cases hb : b = 0
   · simp [hb]
   have ha' := Int.natAbs_ne_zero.mpr ha
   have hb' := Int.natAbs_ne_zero.mpr hb
   rw [dvd_pow_iff (mul_ne_zero ha hb),Int.natAbs_mul,padicValNat.mul ha' hb'] at h
-  have hd : 2^(padicValNat 2 a.natAbs) ∣ a.natAbs :=
-    (padicValNat_dvd_iff_le ha').mpr le_rfl
-  have : padicValNat 2 a.natAbs ≤ c :=
-    (Nat.pow_le_pow_iff_right (by decide : 1 < 2)).mp
-      ((Nat.le_of_dvd (Int.natAbs_pos.mpr ha) hd).trans hh)
   rw [dvd_pow_iff hb]
   omega
+
+lemma strip {a b : ℤ} (ha : a ≠ 0) (hh : a.natAbs ≤ 2^c)
+    (h : (2:ℤ)^(v+c) ∣ a*b) : (2:ℤ)^v ∣ b :=
+  strip_val ha (val_le ha hh) h
 
 private lemma taylor_subst (h : P = (X-C y)*Q+C e) :
     taylor x P = X*(taylor x Q)+C (x-y)*(taylor x Q)+C e := by
@@ -46,29 +53,31 @@ private lemma jet_succ (h : P = (X-C y)*Q+C e) :
     (taylor x P).coeff (j+1) = (taylor x Q).coeff j + (x-y)*(taylor x Q).coeff (j+1) := by
   rw [taylor_subst h,coeff_add,coeff_add,coeff_X_mul,coeff_C_mul,coeff_C,if_neg (by omega),add_zero]
 
-private lemma strip_jet (h : P = (X-C y)*Q+C e) (hne : x ≠ y)
-    (hxy : (x-y).natAbs ≤ 2^c)
-    (he : (2:ℤ)^(v+c*(k+1)) ∣ e)
-    (hj : j ≤ k)
-    (hp : ∀ i ≤ j, (2:ℤ)^(v+c*(k+1-i)) ∣ (taylor x P).coeff i) :
-    (2:ℤ)^(v+c*(k-j)) ∣ (taylor x Q).coeff j := by
-  induction j with
-  | zero =>
-    apply strip (sub_ne_zero.mpr hne) hxy
-    have h₀ := hp 0 le_rfl
-    rw [jet_zero h] at h₀
-    rw [Nat.sub_zero,add_assoc,← Nat.mul_succ]
-    exact (dvd_add_left he).mp h₀
-  | succ j ih =>
-    have hh := ih (by omega) (fun i hi => hp i (by omega))
-    have hs := hp _ le_rfl
-    rw [jet_succ h, Nat.succ_sub_succ_eq_sub] at hs
-    apply strip (sub_ne_zero.mpr hne) hxy
-    rw [add_assoc,← Nat.mul_succ,show (k-(j+1)).succ = k-j by omega]
-    exact (dvd_add_right hh).mp hs
-
 private lemma weaker {x : ℤ} {n m : ℕ} (h : n ≤ m)
     (hd : (2:ℤ)^m ∣ x) : (2:ℤ)^n ∣ x := (pow_dvd_pow _ h).trans hd
+
+private lemma strip_jet {w b : ℕ} (h : P = (X-C y)*Q+C e) (hne : x ≠ y)
+    (hxy : padicValNat 2 (x-y).natAbs ≤ w) (hw : w ≤ c)
+    (he : (2:ℤ)^(v+(b+w)) ∣ e)
+    (hj : c*j ≤ b)
+    (hp : ∀ i ≤ j, (2:ℤ)^(v+(b+w-c*i)) ∣ (taylor x P).coeff i) :
+    (2:ℤ)^(v+(b-c*j)) ∣ (taylor x Q).coeff j := by
+  induction j with
+  | zero =>
+    apply strip_val (sub_ne_zero.mpr hne) hxy
+    have h₀ := hp 0 le_rfl
+    rw [jet_zero h,mul_zero,Nat.sub_zero] at h₀
+    rw [mul_zero,Nat.sub_zero,add_assoc]
+    exact (dvd_add_left he).mp h₀
+  | succ j ih =>
+    rw [Nat.mul_succ] at hj
+    have hh := ih (by omega) (fun i hi => hp i (by omega))
+    have hs := hp _ le_rfl
+    rw [jet_succ h,Nat.mul_succ] at hs
+    apply strip_val (sub_ne_zero.mpr hne) hxy
+    rw [Nat.mul_succ]
+    have hq := weaker (show v+(b-(c*j+c))+w ≤ v+(b-c*j) by omega) hh
+    exact (dvd_add_right hq).mp (weaker (by omega) hs)
 
 private lemma restore (h : P = (X-C y)*Q+C e)
     (he : (2:ℤ)^(k+1) ∣ e) (hxy : 2 ∣ x-y)
@@ -87,46 +96,100 @@ private lemma restore (h : P = (X-C y)*Q+C e)
     rw [pow_succ']
     exact mul_dvd_mul hxy (hq _)
 
-private lemma interpolate (s : Multiset ℤ) (hv : s.card ≤ v)
-    (hsmall : ∀ a ∈ s, ∀ b ∈ s, (a-b).natAbs ≤ 2^c)
-    (heven : ∀ y ∈ s, 2 ∣ x-y)
-    (hp : ∀ z ∈ s, ∀ i < s.count z,
-      (2:ℤ)^(v+c*(s.card-i)) ∣ (taylor z P).coeff i) :
-    ∀ j, (2:ℤ)^(s.card-j) ∣ (taylor x P).coeff j := by
-  induction s using Multiset.induction_on generalizing P with
+/-- Cost of removing the node y at the remaining node z.
+A repeated node removes one derivative and is charged c bits. -/
+def weight (c : ℕ) (z y : ℤ) := if z = y then c else padicValNat 2 (z-y).natAbs
+
+def cost (c : ℕ) (s : Multiset ℤ) (z : ℤ) := (s.map (weight c z)).sum
+
+private lemma cost_cons (s : Multiset ℤ) (z y : ℤ) :
+    cost c (y ::ₘ s) z = cost c s z + weight c z y := by
+  simp [cost,Nat.add_comm]
+
+private lemma cost_ge (s : Multiset ℤ) (z : ℤ) : c*s.count z ≤ cost c s z := by
+  induction s using Multiset.induction_on with
   | empty => simp
   | @cons y s ih =>
-    have he := hp y (Multiset.mem_cons_self _ _) 0 (by simp)
-    rw [taylor_coeff_zero,Multiset.card_cons,Nat.sub_zero] at he
+    rw [cost_cons]
+    rcases eq_or_ne z y with rfl|hne
+    · simp only [Multiset.count_cons_self,Nat.mul_succ,weight,if_true]
+      omega
+    · rw [Multiset.count_cons_of_ne hne]
+      omega
+
+private lemma interpolate (s : Multiset ℤ) (hv : s.card ≤ v)
+    (hsmall : ∀ a ∈ s, ∀ b ∈ s, weight c a b ≤ c)
+    (heven : ∀ y ∈ s, 2 ∣ x-y)
+    (hp : ∀ z ∈ s, ∀ i < s.count z,
+      (2:ℤ)^(v+(cost c s z-c*i)) ∣ (taylor z P).coeff i) :
+    ∀ j, (2:ℤ)^(s.card-j) ∣ (taylor x P).coeff j := by
+  induction s using Multiset.strongInductionOn generalizing P with
+  | _ s ih =>
+    by_cases hs : s = 0
+    · simp [hs]
+    obtain ⟨y,hy,hmax⟩ := Multiset.exists_max_image (cost c s) hs
+    obtain ⟨s,rfl⟩ : ∃ t, s = y ::ₘ t := ⟨_,(Multiset.cons_erase hy).symm⟩
+    have he := hp y hy 0 (by simp)
+    rw [taylor_coeff_zero,mul_zero,Nat.sub_zero] at he
     rw [Multiset.card_cons] at hv ⊢
     obtain ⟨Q,hQ⟩ := X_sub_C_dvd_sub_C_eval (p := P) (a := y)
     have h := sub_eq_iff_eq_add.mp hQ
     intro j
-    apply restore h (weaker (by omega) he) (heven _ (Multiset.mem_cons_self _ _))
+    apply restore h (weaker (by omega) he) (heven _ hy)
     have hmem (z : ℤ) (hz : z ∈ s) : z ∈ y ::ₘ s := Multiset.mem_cons_of_mem hz
-    apply ih (by omega) (fun a ha b hb => hsmall a (hmem _ ha) b (hmem _ hb))
+    apply ih s (Multiset.lt_cons_self _ _) (by omega)
+      (fun a ha b hb => hsmall a (hmem _ ha) b (hmem _ hb))
       (fun z hz => heven z (hmem _ hz))
     intro z hz i hi
     rcases eq_or_ne z y with rfl|hne
-    · have ht := hp _ (Multiset.mem_cons_self _ _) (i+1) (by simpa)
-      rwa [jet_succ h,sub_self,zero_mul,add_zero,Multiset.card_cons,
-        Nat.succ_sub_succ_eq_sub] at ht
-    · have hk : i ≤ s.card := hi.le.trans (Multiset.count_le_card _ _)
-      apply strip_jet h hne (hsmall _ (hmem _ hz) _ (Multiset.mem_cons_self _ _)) he hk
+    · have ht := hp _ hy (i+1) (by simpa)
+      rw [jet_succ h,sub_self,zero_mul,add_zero,cost_cons,weight,if_pos rfl,
+        Nat.mul_succ,Nat.add_sub_add_right] at ht
+      exact ht
+    · have hw := hsmall _ (hmem _ hz) _ hy
+      have hh : padicValNat 2 (z-y).natAbs ≤ weight c z y := by simp [weight,hne]
+      have hl := hmax _ (hmem _ hz)
+      rw [cost_cons] at hl
+      apply strip_jet h hne hh hw (weaker (Nat.add_le_add_left hl v) he)
+        ((Nat.mul_le_mul_left _ hi.le).trans (cost_ge _ _))
       intro r hr
-      simpa only [Multiset.card_cons] using hp z (hmem _ hz) r
-        (by simp [hne]; omega)
+      simpa only [cost_cons] using hp z (hmem _ hz) r
+        (by rw [Multiset.count_cons_of_ne hne]; omega)
 
-/-- Interpolation on a multiset of odd integers. For the output one
-can use any odd integer, including a higher jet at a source node. -/
+/-- Interpolate with separate precision budgets for each node. -/
+theorem weighted_bound (s : Multiset ℤ)
+    (hsmall : ∀ a ∈ s, ∀ b ∈ s, weight c a b ≤ c)
+    (heven : ∀ y ∈ s, 2 ∣ x-y)
+    (hp : ∀ z ∈ s, ∀ i < s.count z,
+      (2:ℤ)^(s.card+cost c s z) ∣ (taylor z P).coeff i) (j : ℕ) :
+    (2:ℤ)^(s.card-j) ∣ (taylor x P).coeff j := by
+  apply interpolate s le_rfl hsmall heven _ j
+  intro z hz i hi
+  exact weaker (Nat.add_le_add_left (Nat.sub_le _ _) _) (hp z hz i hi)
+
+/-- Coarse bound using only an archimedean diameter estimate. -/
 theorem jet_bound (s : Multiset ℤ)
     (hsmall : ∀ a ∈ s, ∀ b ∈ s, (a-b).natAbs ≤ 2^c)
     (heven : ∀ y ∈ s, 2 ∣ x-y)
     (hp : ∀ z ∈ s, ∀ i < s.count z,
       (2:ℤ)^(s.card+c*s.card) ∣ (taylor z P).coeff i) (j : ℕ) :
     (2:ℤ)^(s.card-j) ∣ (taylor x P).coeff j := by
-  apply interpolate s le_rfl hsmall heven _ j
+  have hw (a : ℤ) (ha : a ∈ s) (b : ℤ) (hb : b ∈ s) : weight c a b ≤ c := by
+    by_cases h : a = b
+    · simp [weight,h]
+    · rw [weight,if_neg h]
+      exact val_le (sub_ne_zero.mpr h) (hsmall a ha b hb)
+  apply weighted_bound s hw heven _ j
   intro z hz i hi
-  exact weaker (Nat.add_le_add_left (Nat.mul_le_mul_left _ (Nat.sub_le _ _)) _) (hp z hz i hi)
+  have hcost : cost c s z ≤ c*s.card := by
+    have hb := hw z hz
+    clear * - hb
+    induction s using Multiset.induction_on with
+    | empty => simp [cost]
+    | @cons y s ih =>
+      rw [cost_cons,Multiset.card_cons,Nat.mul_succ]
+      exact Nat.add_le_add (ih (fun b h => hb _ (Multiset.mem_cons_of_mem h)))
+        (hb _ (Multiset.mem_cons_self _ _))
+  exact weaker (Nat.add_le_add_left hcost _) (hp z hz i hi)
 
 end Bounds.Entropy.Padic

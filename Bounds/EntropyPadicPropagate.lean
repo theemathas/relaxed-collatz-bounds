@@ -1,4 +1,4 @@
-import Bounds.EntropyPadicJets
+import Bounds.EntropyPadicCost
 import Bounds.EntropyPadicMoment
 import Mathlib.Data.Int.ModEq
 
@@ -51,7 +51,7 @@ private lemma factor_size (hU : U.natAbs ≤ 2^N) {m s : ℕ} (hm : m < M) (hs :
 divisible by at least 2^((M−1)S). -/
 theorem propagate (hz : ∀ i, z i ≡ U * 3^n i [ZMOD 2^v])
     (hU : U.natAbs ≤ 2^N) (hu : U ≠ 0) (hs : S ≤ N)
-    (hv : (4+2*M)*M*N ≤ v)
+    (hv : 11*M*N ≤ v)
     (h : ∀ m < M, ∀ s < S, form c n z m s = 0) (m : ℕ) :
     (2:ℤ)^(M*S-S) ∣ form c n z m S := by
   let t := (range M).image (fun i => (3:ℤ)^i)
@@ -69,7 +69,11 @@ theorem propagate (hz : ∀ i, z i ≡ U * 3^n i [ZMOD 2^v])
     exact ⟨by positivity, by exact_mod_cast
       (Nat.pow_le_pow_right (by decide) hi.le).trans (three_le M)⟩
   have hsmall (x : ℤ) (hx : x ∈ a) (y : ℤ) (hy : y ∈ a) :
-      (x-y).natAbs ≤ 2^(2*M) := by
+      weight (2*M) x y ≤ 2*M := by
+    by_cases hxy : x = y
+    · simp [weight,hxy]
+    rw [weight,if_neg hxy]
+    apply val_le (sub_ne_zero.mpr hxy)
     have := hbound hx
     have := hbound hy
     omega
@@ -77,22 +81,22 @@ theorem propagate (hz : ∀ i, z i ≡ U * 3^n i [ZMOD 2^v])
   have heven (y : ℤ) (hy : y ∈ a) : 2 ∣ (3:ℤ)^m-y := by
     obtain ⟨i,_,rfl⟩ := hmem hy
     exact ((hodd m).sub_odd (hodd i)).two_dvd
-  have hprec : a.card + 2*M*a.card + 3*M*N ≤ v := by
+  have hprec : a.card + 7*M*S + 3*M*N ≤ v := by
     rw [hcard]
     refine le_trans ?_ hv
-    nlinarith only [Nat.mul_le_mul_left M hs,
-      Nat.mul_le_mul_left (M*M) hs]
+    nlinarith only [Nat.mul_le_mul_left M hs]
   have hp : ∀ x ∈ a, ∀ s < a.count x,
-      (2:ℤ)^(a.card+2*M*a.card) ∣ (taylor x (poly c n)).coeff s := by
+      (2:ℤ)^(a.card+cost (2*M) a x) ∣ (taylor x (poly c n)).coeff s := by
     intro x hx s hs'
     have hxs := Multiset.mem_of_mem_nsmul hx
     rw [show a = S • t.val from rfl,Multiset.count_nsmul,
       Multiset.count_eq_one_of_mem t.nodup hxs,mul_one] at hs'
+    have hc : cost (2*M) a x ≤ 7*M*S := geometric_cost M S x hxs
     obtain ⟨i,hi,rfl⟩ := hmem hx
     have hd := (congruence hz c i s).dvd_iff.mp (by rw [h i hi s hs']; exact dvd_zero _)
     exact strip (by exact mul_ne_zero (pow_ne_zero _ hu) (by positivity))
-      (factor_size hU hi (hs'.trans_le hs)) ((pow_dvd_pow _ hprec).trans hd)
-  have hd := jet_bound a hsmall heven hp S
+      (factor_size hU hi (hs'.trans_le hs)) ((pow_dvd_pow _ (by omega)).trans hd)
+  have hd := weighted_bound a hsmall heven hp S
   rw [hcard] at hd
   have hv' : M*S-S ≤ v := by rw [hcard] at hprec; omega
   exact ((congruence hz c m S).of_dvd (pow_dvd_pow _ hv')).dvd_iff.mpr
