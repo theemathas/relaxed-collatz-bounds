@@ -8,6 +8,7 @@ import Bounds.Lower
 import Bounds.Safety
 import Bounds.Additive
 import Bounds.Backward
+import Bounds.InvQuad
 
 /-! Quantitative relaxed Collatz bounds. The finite local, loop and
 replacement certificates have been checked in the corresponding modules. -/
@@ -35,5 +36,25 @@ theorem tau_quadratic :
   intro x hx
   obtain ⟨a,b,p,h⟩ := hC x hx
   exact (tau_le (by omega) (runs_steps p (by omega))).trans h
+
+/-- Uniform total cost between arbitrary positive starts and unit targets.
+The explicit floor-logarithm factors both vanish at the pair (1,1). -/
+theorem all_pairs_quadratic :
+    ∃ C : ℕ, ∀ x y : ℕ, 0 < x → y%3 ≠ 0 →
+      ∃ a b : ℕ, Runs x a b y ∧ a+b ≤ C * ((Nat.log 2 x)^2 + (Nat.log 2 y)^2) := by
+  obtain ⟨K,hK⟩ := quadratic
+  obtain ⟨D,hD⟩ := Inverse.quadratic
+  refine ⟨K+D,?_⟩
+  intro x y hx hy
+  have p : Within x 1 (K * (Nat.log 2 x)^2) := by
+    by_cases h : x = 1
+    · subst x
+      exact ⟨0,0,.nil _,by omega⟩
+    exact hK x (by omega)
+  have q : Within 1 y (D * (Nat.log 2 y)^2) := hD y hy
+  change Within x y _
+  apply (p.append q).weaken
+  rw [Nat.add_mul,Nat.mul_add,Nat.mul_add]
+  omega
 
 end Bounds

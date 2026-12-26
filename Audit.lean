@@ -50,7 +50,10 @@ run_cmd do
       (``Bounds.Offset.bound_aux,false), (``Bounds.offset_bound,true),
       (``Bounds.Q_bound,true), (``Bounds.tau_from_Q,true),
       (``Bounds.Backward.menus_sound,true), (``Bounds.restart,true),
-      (``Bounds.tau_quadratic,true)] do
+      (``Bounds.Inverse.descent,false), (``Bounds.Inverse.check_sound,false),
+      (``Bounds.Inverse.cover_sound,false), (``Bounds.Inverse.loc,true),
+      (``Bounds.Inverse.rep,true), (``Bounds.Inverse.quadratic,true),
+      (``Bounds.all_pairs_quadratic,true), (``Bounds.tau_quadratic,true)] do
     let axioms ← Lean.collectAxioms name
     let unexpected := axioms.filter fun a =>
       ![``propext,``Classical.choice,``Quot.sound].contains a &&
@@ -81,3 +84,23 @@ run_cmd do
 #print axioms Bounds.Backward.menus_sound
 #print axioms Bounds.Backward.restart_of_test
 #print axioms Bounds.restart
+
+#check Bounds.Inverse.quadratic
+#check Bounds.all_pairs_quadratic
+#print axioms Bounds.Inverse.descent
+#print axioms Bounds.Inverse.check_sound
+#print axioms Bounds.Inverse.cover_sound
+#print axioms Bounds.Inverse.loc
+#print axioms Bounds.Inverse.rep
+#print axioms Bounds.Inverse.quadratic
+#print axioms Bounds.all_pairs_quadratic
+
+example : ∃ C : ℕ, ∀ x y : ℕ, 0 < x → 0 < y → Nat.Coprime y 3 →
+    ∃ n : ℕ, n ≤ C * ((Nat.log 2 x)^2 + (Nat.log 2 y)^2) ∧ Steps n x y := by
+  obtain ⟨C,h⟩ := all_pairs_quadratic
+  refine ⟨C,?_⟩
+  intro x y hx _ hy
+  have hu : y%3 ≠ 0 := fun p =>
+    Nat.prime_three.coprime_iff_not_dvd.mp hy.symm (Nat.dvd_of_mod_eq_zero p)
+  obtain ⟨a,b,p,hh⟩ := h x y hx hu
+  exact ⟨a+b,hh,runs_steps p hx⟩

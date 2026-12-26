@@ -21,11 +21,12 @@ lake env lean Audit.lean
 installed dependencies. No upstream source or data are vendored. Avoid
 `lake clean` or updating shared dependencies through these links.
 
-`lean-certificates.sh` generates two untracked text files in `.lake/inputs`.
-The search takes several minutes here. It reuses the original generators
+`lean-certificates.sh` generates three untracked text files in `.lake/inputs`.
+Search takes several minutes here. The inverse tree comes from
+[pack-reverse.py](pack-reverse.py). The forward part reuses the generators
 under [research/audit](research/audit/) and packs repeated witness rows
 with [pack-lean.py](pack-lean.py). Run this step once per checkout and again
-if changing the generators. After changing either generated file, force
+if changing the generators. After changing any generated file, force
 recompilation of the affected `*Verified.lean` module, for example by
 moving the project's own `.lake/build` aside before the next build.
 Lake may otherwise reuse a cached module despite changes to `include_str`
@@ -78,10 +79,12 @@ on a finite set, so the final constant is existential.
 
 ## Trust and audit
 
-There are four uses of `native_decide` here, in
+There are six uses of `native_decide` here, in
 [LocalVerified](Bounds/LocalVerified.lean), [Loops](Bounds/Loops.lean),
-[ReplaceVerified](Bounds/ReplaceVerified.lean) and
-[Backward](Bounds/Backward.lean). The external library
+[ReplaceVerified](Bounds/ReplaceVerified.lean),
+[Backward](Bounds/Backward.lean),
+[InvVerified](Bounds/InvVerified.lean) and
+[InvCover](Bounds/InvCover.lean). The external library
 also uses it in `RelaxedCollatz.Verified`. This requires trust in Lean's
 native compiler and runtime for closed Boolean decisions. The soundness
 theorems work for arbitrary certificates. They use the already-verified
@@ -188,3 +191,41 @@ base it implies $R\ge133/200$ since $C\ge1/2$. The cover test permits
 missing residues $0,227,512$ only. The two integer parts differ by
 24 to 48, so at least one has a covered residue. The probabilistic
 limiting speed theorem itself is outside this formalization.
+
+## Targets coprime to three
+
+The quadratic part of [the reverse proof](research/reverse/proof.md)
+is formalized as `Bounds.Inverse.quadratic` in
+[InvQuad](Bounds/InvQuad.lean). The combined theorem
+`Bounds.all_pairs_quadratic` gives an absolute $C\in\mathbb N$ such that
+for all positive $x$ and all $y$ with $y\bmod3\ne0$,
+a path from $x$ to $y$ has cost at most
+$$
+          C\big(\lfloor\log_2 x\rfloor^2+\lfloor\log_2 y\rfloor^2\big).
+$$
+The audit checks an equivalent statement in terms of individual edges.
+
+* [InvLocal](Bounds/InvLocal.lean) checks a ternary tree of 18,360 leaves,
+  with either the exact endpoint congruence of a bounded word, or a dyadic
+  displacement with excess ternary precision. This reuses the forward word
+  decoder. The tree checks local contractions by at least a factor
+  $1000/999$ and enforces the transported offset inequality.
+* [InvCover](Bounds/InvCover.lean) bisects the phase interval $[1,2]$
+  and checks coverage along the other axis by exact closed intervals.
+  Every selected tile specifies a window in Proposition 1.2 and a terminal
+  word. The two modes handle direct success or moving to a new displacement.
+  [InvPrecision](Bounds/InvPrecision.lean) extracts the exact valuation
+  and normalizes the counts. [InvReplace](Bounds/InvReplace.lean)
+  proves the lift and unit condition for every selected tile.
+* [Inv](Bounds/Inv.lean) starts a reverse descent at any unit $y\ge2^{201}$.
+  With $X$ the current state at total ratio $R$, the invariant
+  $Ry-X\le12/5-R/10$ is preserved by local contractions. This bounds
+  the next displacement by $4.81$ and every retry increases it by
+  at least $1/8$. The proof uses at most 17 retries and 8,000 local
+  contractions per pass. The resulting descent has logarithmic total
+  cost. [InvQuad](Bounds/InvQuad.lean) iterates it and uses the upstream
+  qualitative theorem for the finitely many small targets.
+
+These proofs give quadratic bounds, with no use of the external interpolation
+or probabilistic arguments. The only additional native Boolean decisions
+for this extension are those in InvVerified and InvCover listed above.
