@@ -25,13 +25,13 @@ lemma bits_limit (h : A ≤ K*M) :
   exact ⟨by positivity,by linarith only [mul_le_mul_of_nonneg_right hA h₃.le]⟩
 
 lemma budget (K : ℕ) :
-    ∃ J : ℕ, ∀ M B d, B ≤ K*M → target B d M ≤ J*(M:ℝ) := by
+    ∃ J : ℕ, ∀ M G B d, B+G ≤ K*M → target G B d M ≤ J*(M:ℝ) := by
   obtain ⟨J,hJ⟩ := exists_nat_gt (2*K+speed*coef K)
   refine ⟨J,?_⟩
-  intro M B d h
-  have ha := (best_bound B d).trans h
-  have h₁ : (best B d:ℝ) ≤ K*M := by exact_mod_cast ha
-  have h₂ : (B:ℝ) ≤ K*M := by exact_mod_cast h
+  intro M G B d h
+  have ha : best B d + G ≤ K*M := by have := best_bound B d; omega
+  have h₁ : (best B d:ℝ) ≤ K*M := by exact_mod_cast (show best B d ≤ K*M by omega)
+  have h₂ : (B:ℝ) ≤ K*M := by exact_mod_cast (show B ≤ K*M by omega)
   unfold target
   linarith only [h₁,h₂,mul_le_mul_of_nonneg_right hJ.le (Nat.cast_nonneg M),
     mul_le_mul_of_nonneg_left (bits_limit ha).2 speed_pos.le]
@@ -71,9 +71,9 @@ lemma margin (s : Setting D 0 t p) (hε : 0 < ε)
 
 theorem lower (K : ℕ) (he : 0 < ε) :
     ∃ R : ℕ, 20 ≤ R ∧ ∃ c : ℝ, 0 < c ∧ ∀ᶠ M : ℕ in atTop,
-      ∀ B d, B ≤ K*M → d ≤ 2^B →
+      ∀ G B d, B+G ≤ K*M → d ≤ 2^B*3^G →
       mass (2^M) (fun y => 2^M ≤ 2*y ∧
-        (tau (d+2^B*y):ℝ)+ε*M < target B d M) ≤
+        (tau (d+2^B*(3^G*y)):ℝ)+ε*M < target G B d M) ≤
         (2:ℝ)^M * exp (-c*window R M) := by
   have hc := coef_pos K
   have hl : speed-ε/2/coef K < Price.speed 0+0*extra := by
@@ -86,20 +86,21 @@ theorem lower (K : ℕ) (he : 0 < ε) :
   obtain ⟨S,hS,hg⟩ := bound
   obtain ⟨R,hR,h₁⟩ := margin s he hd S
   obtain ⟨J,hJ⟩ := budget K
-  obtain ⟨c,hc',h₂⟩ := tail (h.cuts s.price s.gain) (fun _ _ => cut_mod s.price) J hR
+  obtain ⟨c,hc',h₂⟩ := tail (h.cuts s.price s.gain) (fun _ _ => cut_mod s.price) (J+K) hR
   refine ⟨R,hR,c,hc',?_⟩
   filter_upwards [h₁,h₂] with M hm hh
-  intro B d hB hd
-  apply le_trans _ (hh.2 0 B d (Nat.zero_le _) (by simpa using hd))
+  intro G B d hB hd
+  have hG : G ≤ (J+K)*M := by rw [add_mul]; omega
+  apply le_trans _ (hh.2 G B d hG hd)
   apply mass_mono le_rfl
   rintro y _ ⟨hy,hf⟩
   by_contra hn
-  rw [← show input 0 B d y = d+2^B*y by simp [input]] at hf
-  have hT : tau (input 0 B d y) ≤ J*M := by
-    exact_mod_cast (show (tau (input 0 B d y):ℝ) ≤ J*M by
-      linarith only [hf,hJ M B d hB,mul_nonneg he.le (Nat.cast_nonneg (α:=ℝ) M)])
-  have h₃ := force hS hg hy hm.2.2.1 s hm.1 hm.2.1 hn hT
+  rw [← show input G B d y = d+2^B*(3^G*y) by simp [input]] at hf
+  have hT : tau (input G B d y) ≤ J*M := by
+    exact_mod_cast (show (tau (input G B d y):ℝ) ≤ J*M by
+      linarith only [hf,hJ M G B d hB,mul_nonneg he.le (Nat.cast_nonneg (α:=ℝ) M)])
+  have h₃ := force hS hg hy hm.2.2.1 s hm.1 hm.2.1 hn (by rw [add_mul]; omega)
   unfold target at hf
-  linarith only [hf,h₃,hm.2.2.2 _ ((best_bound B d).trans hB)]
+  linarith only [hf,h₃,hm.2.2.2 _ (show best B d+G ≤ K*M by have := best_bound B d; omega)]
 
 end Bounds.Horizon
