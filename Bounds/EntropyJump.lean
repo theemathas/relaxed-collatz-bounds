@@ -106,7 +106,7 @@ private lemma jump_zero {v : ℕ → ℚ} (hz : jump n a p q v = 0) :
     rw [prod_range_succ, prod_range_succ, mul_assoc, h, mul_left_comm, ih he]
     ring
 
-private lemma jump_dvd {v : ℕ → ℚ} {z z' : ℤ}
+lemma jump_dvd {v : ℕ → ℚ} {z z' : ℤ}
     (hz : jump n a p q v = 0) (hv : v (a 0) = z) (hv' : v (a n) = z')
     (hc : Nat.Coprime (∏ i ∈ range n, q i) (∏ i ∈ range n, p i)) :
     (∏ i ∈ range n, q i) ∣ z.natAbs := by
