@@ -1,0 +1,38 @@
+PASS for 3259 shadows and R >= 151/1000
+PASS for all signed loops
+7 bits, tested 32 split 32
+8 bits, tested 64 split 18
+9 bits, tested 36 split 16
+10 bits, tested 32 split 17
+11 bits, tested 34 split 9
+12 bits, tested 18 split 14
+13 bits, tested 28 split 13
+14 bits, tested 26 split 0
+PASS for all handoffs
+1 1
+2 4
+3 12
+4 32
+5 78
+6 182
+7 418
+8 936
+9 2076
+10 4564
+11 9932
+12 21494
+13 46244
+14 98996
+15 211022
+16 448116
+17 948368
+18 2001064
+19 4210776
+20 8838894
+21 18512456
+22 38694294
+23 80727386
+24 168132452
+25 349620346
+26 725951822
+27 1505326150

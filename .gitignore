@@ -1,0 +1,10 @@
+.lake/
+.venv/
+__pycache__/
+*.pyc
+/research/initial/emit
+/research/initial/check
+/research/initial/hits
+/research/initial/average
+/.upstream/
+/scratch/
