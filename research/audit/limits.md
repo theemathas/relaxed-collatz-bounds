@@ -171,7 +171,7 @@ threshold for all such predicates. `collatz_density` follows by
 stability of eventual visits to 1, including a return after leaving 1.
 Existence by itself gives no value for that density.
 
-[Petojević and Tamura, p. 112](https://arxiv.org/pdf/2611.39424#page=112)
+[Petojević and Tamura, p. 4](https://arxiv.org/pdf/2611.39424#page=4)
 attribute existence even for invariance above a fixed finite threshold to
 [Leen, Theorem 2](https://doi.org/10.5281/zenodo.23269488).
 I could not retrieve the latter directly. Even pointwise existence for

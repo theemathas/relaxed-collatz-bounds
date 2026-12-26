@@ -15,6 +15,7 @@ sh setup-lean.sh
 bash lean-certificates.sh
 lake --no-cache build
 lake env lean Audit.lean
+bash audit-all.sh
 ```
 
 `setup-lean.sh` checks the upstream revision and links its directory and
@@ -115,6 +116,23 @@ starts afresh. The two groups allow only the first three or all five of
 `propext`, `Classical.choice`, `Quot.sound`, `Lean.ofReduceBool` and
 `Lean.trustCompiler`. The descent proof abstracted over three path rules,
 `descent_of_rules`, uses only the first three.
+
+## Complete import and dependency check
+
+Run `bash audit-all.sh` after the build. [AuditAll.lean](AuditAll.lean)
+traverses the constants recorded by each loaded module under `Bounds`,
+including private helpers, using Lean's own axiom traversal. The script
+compares the module list with `Bounds.lean` and the complete set of Lean
+sources under `Bounds/`. Any missing source module or any axiom outside
+the allowed five fails the check. The more selective `Audit.lean` also
+enforces the smaller trust base for designated theorems and prints
+individual dependencies.
+
+The full scan at the end of this session enumerated 11,251 declaration
+entries, including 9,337 theorem entries, across 658 modules. These are
+counts of entries in the module data. Generated declarations and repeated
+entries such as equation lemmas are included. They do not measure how many
+distinct mathematical results were obtained.
 
 ## Lower bound and structural equivalences
 

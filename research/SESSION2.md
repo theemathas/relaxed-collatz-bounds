@@ -312,6 +312,9 @@ The stronger all-input theorem is independent of the draft's
 Subspace Theorem application and determinant reduction. Those two
 specific arguments are still mathematical reviews, not formalizations.
 The original Section 8 lower bound was formalized in the first session.
+The initial lift check only needs the shadow witnesses emitted by
+the same covering tree. It is not a test of every possible pair
+satisfying the displacement inequality.
 A uniform logarithmic upper bound on that valuation sum is still
 unproved here. Its necessity alone does not give a path.
 
