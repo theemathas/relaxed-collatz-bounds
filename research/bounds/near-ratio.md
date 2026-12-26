@@ -165,6 +165,20 @@ Also $D^4(F+\ln m)^2\ln m\le D^4(F+\ln Y)^3=o(Y)$
 by writing $Y=D^4 F^3 w$ with $w\to\infty$.
 This contradicts (3) and proves the theorem.
 
+**General separation bound.** For applications without the preceding
+height assumptions, in particular [the rank argument](../recurrence/ranks.md),
+let $A$ be any integer polynomial of degree $l\ge1$ with $A(r)\ne0$
+and the same $p,q,r$ as in Section 1. Then
+$$
+ -\ln|A(r)|\ll l^4 \ln(2+l)\ln(2+\log_2 q)(1+\mathfrak m(A)).
+$$
+Repeat the closest-root proof with each irreducible factor $G$
+of $A$, taking the third height parameter comparable to
+$1+\mathfrak m(G)$ and using Matveev's alternative parameter
+$B^*=\max(t,v,1)$ in Corollary 2.3. Formula (4) then holds with
+$\ln(2+s)\ln(2+\log_2 q)(1+\mathfrak m(G))$ in place of
+$(F+\ln m)^2J$. Sum with multiplicity as above.
+
 ## 2. A missing arc among the exponents
 
 Return to a [sparse expansion](../recurrence/ladder.md#4-a-sparse-arithmetic-bound)
