@@ -88,3 +88,138 @@ invariance of $S$ after deleting the holes of a second translated
 set. The [rank comparison problem](../recurrence/ranks.md) remains
 open, and compression by itself does not improve worst-case path
 length.
+
+## The other direction via simultaneous rounding
+
+Here the parameters are local to this section. Let $u=|U|$,
+$W_i\in\mathbb Z$, $|W_i|\le H$ on $U$. Write $S_F=S(U,W,F)$
+for the solution space using coefficient bound $2^F$. Let $V_D$
+be the rational span of all integer vectors $v$ on $U$ for which
+some rational $t\in[0,1]$ satisfies
+$$
+                 D |tW_i-v_i|\le u+2 \quad(i\in U).
+$$
+Assume
+$$
+ u2^F(u+2)<D,\quad KD\le2^G,\quad uKDH<M<2^{2K}.
+$$
+Then [close_ranks](../../Bounds/EntropyDual.lean) proves
+$$
+           \dim S_G\le\dim V_D\le\dim S_F,\qquad V_D\subseteq S_F.
+$$
+The inclusion follows by bounding the absolute value of each
+integer pairing by a quantity strictly below one. When the endpoint
+ranks agree, $V_D=S_F$ by [close_eq_of_stable](../../Bounds/EntropyDual.lean).
+
+The reverse dimension inequality uses the following finite Fourier
+argument, proved as [Dual.approximate](../../Bounds/EntropyDualKernel.lean).
+If $y\in S_G$, some $t=j/M$ with $0\le j<M$ satisfies
+$\operatorname{dist}(tW_i-y_i,\mathbb Z)<1/D$ simultaneously.
+Sum over $j$ the squared modulus of
+$$
+    \left(\prod_{i\in U}\sum_{a=0}^{D-1}
+          e^{2\pi\mathrm{i} a(jW_i/M-y_i)}\right)^K.
+$$
+Expanding and summing kills every frequency vector $b$ except those
+with $b\cdot W\equiv0\bmod M$. Since $|b_i|\le KD$, each surviving
+frequency satisfies $b\cdot W=0$, hence also $b\cdot y=0$. The sum
+equals its value with $y=0$, at least $D^{2Ku}$ from $j=0$ alone.
+If the approximation failed for every $j$, one factor would lose at
+least a factor two for every $j$, contradicting $M<2^{2K}$.
+
+Now if $x\in S_G$ annihilates $V_D$ and is nonzero, normalize
+$\|x\|_\infty=u+1$. Apply approximation to $y=x/D$ to obtain
+$\|x-D(tW-v)\|_\infty\le1$ with $v\in V_D$. As $W\in V_D$,
+pairing with $x$ gives $(u+1)^2\le x\cdot x\le u(u+1)$, impossible.
+This proves injectivity into the dual of $V_D$.
+
+## Rank observed through jumps
+
+Let $d=\dim V_D$. Consider a chain $a_0,\ldots,a_n\in U$ with edge
+multipliers $p_i,q_i\in\mathbb N$ for $0\le i<n$, and put
+$$
+ J_i(v)=q_i v_{a_{i+1}}-p_i v_{a_i},\quad Q=\prod_i q_i,\quad P=\prod_i p_i.
+$$
+For instance, a geometric sample at ratio $p/q$ admits edges with
+multipliers $p^{a_{i+1}-a_i},q^{a_{i+1}-a_i}$. Assume
+$$
+\begin{aligned}
+ D|J_i(W)|+(p_i+q_i)(u+2)&\le Dh,\\
+ |W_j|&\le T |W_{a_0}| \qquad(j\in U),\\
+ (T+1)dA(u+2)&<D,\qquad u2^F(u+2)<D,\\
+ (2dh+1)^d&<A,\qquad Q>dAH,\qquad \gcd(P,Q)=1 .
+\end{aligned}
+$$
+Then the map $J$ on $V_D$ has **full rank $d$** by
+[jump_rank](../../Bounds/EntropyJump.lean). In particular every
+such chain has at least $d$ exceptional edges, where an edge counts
+as exceptional if $J_i(W)\ne0$ or $(p_i+q_i)(u+2)\ge D$. The
+preceding rank comparison then gives at least $\dim S_G$ such edges
+under its additional hypotheses. This is [jump_count](../../Bounds/EntropyJump.lean).
+An exceptional edge here is unrelated to applying $U(x)=3x+1$ to
+an even integer.
+
+To see the rank assertion, choose $d$ independent close roundings.
+Each has integer jumps of magnitude at most $h$. If their jump
+vectors have rank $r<d$, they are determined by $r$ coordinates.
+The $A^d$ combinations with coefficients in $[0,A)$ have at most
+$(2dAh+1)^r<A^d$ distinct jump vectors. Subtract a colliding
+pair, as in [rank_from_short_tests](../../Bounds/EntropyJumpKernel.lean).
+The resulting nonzero integer vector $v$ satisfies $J(v)=0$.
+Consequently $Qv_{a_n}=Pv_{a_0}$, so $Q$ divides $v_{a_0}$.
+Yet for some rational $t$,
+$$
+      |t|\le dA,\qquad D|tW_j-v_j|\le dA(u+2) \quad(j\in U).
+$$
+Hence $|v_{a_0}|<dAH+1\le Q$, forcing $v_{a_0}=0$. The ratio
+bound and precision now give $|v_j|<1$ everywhere, a contradiction.
+
+The dependence on **jump height** matters. If one edge crosses a
+long cluster of missing indices, $\log h$ may already be comparable
+to $\log D$. In that case the inequalities for $A$ can fail. The
+rank theorem has no assumption on the arrangement of the other
+edges but it does require the displayed inequalities.
+
+## Deleting jumps and reducing scale
+
+Assume now $W_i>0$ and $W_j\le T W_i$ throughout $U$. Keep the jump
+and precision inequalities, dropping the requirements on $P,Q$ and
+the lower bound for $A$. For any specified edge set $E$ and any
+integer $R\ge0$, suppose
+$$
+     (2dAh+1)^{|E|}(RdA+1)<A^d.
+$$
+Then [sparse_prune](../../Bounds/EntropyPrune.lean) produces a positive
+integer vector $Y$ on $U$ in $S_F$ and a rational $0<t\le dA$
+satisfying
+$$
+\begin{gathered}
+ Rt<1,\qquad D|tW_i-Y_i|\le dA(u+2),\\
+ |J_j(Y)|\le dAh,\qquad J_j(Y)=0\quad(j\in E).
+\end{gathered}
+$$
+All nonexceptional edges also remain exact. In particular $R=0$
+allows any $d-1$ prescribed jumps to be deleted if $d>0$ and
+$A>(2dh+1)^d$. The cost is a possible increase in the other jumps.
+The proof counts only the jump coordinates in $E$ and one additional
+bin, the floor of $R$ times the combined scale. Choose the sign
+of the difference so $t\ge0$. An entry of $Y$ cannot be negative
+by the precision inequality, and a zero would force the entire
+combination to vanish by the same anchor argument as before.
+
+A consequence at **shorter lengths** is
+[jump_profile](../../Bounds/EntropyPrune.lean). If $P,Q$ are coprime,
+$E$ contains all exceptional edges, $R>0$ and
+$W_{a_0}+R\le RQ$, then necessarily
+$$
+          A^d\le (2dAh+1)^{|E|}(RdA+1).
+$$
+Otherwise the pruned vector would have $0<Y_{a_0}<Q$ and
+$Q\mid Y_{a_0}$.
+
+These theorems concern integer approximations. The construction
+does not give a legal path from the original positive input, and a
+rank lower bound above one is still needed to force any deletion.
+All the Lean theorems here were checked with only propext,
+Classical.choice and Quot.sound. Build the modules with
+`lake build Bounds.Entropy Bounds.EntropyPrune`.
