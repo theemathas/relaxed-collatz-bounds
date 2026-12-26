@@ -24,7 +24,10 @@ orders of exceptional-set bounds. Here the exception still means a
 $3x+c$ operation at an even input.
 
 This is an extension of the forward and [reverse](proof.md) arguments,
-with the same computational dependencies, outside Lean. For the sign
+with the same computational dependencies. The qualitative orbit
+criterion for the indicated sources and unit targets is now
+[formalized in Lean](../../LEAN.md#signed-constants). The quantitative
+and typical estimates remain outside Lean. For the sign
 case $c=-1$ qualitative reachability is also claimed in
 [the independent A125731 development](https://github.com/lefttosolve2/open-math-agents/pull/368327).
 We have not used that proof.

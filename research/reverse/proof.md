@@ -17,7 +17,9 @@ halvings, since after any $U$ all states are units modulo 3.
 
 The [forward estimate](../recurrence/moment.md) handles $n$ to 1.
 We prove the other half by constructing paths backwards from $w$.
-The proof below is computer assisted, outside Lean. It uses only
+This argument is computer assisted. The quadratic bound in both
+directions is now [formalized in Lean](../../LEAN.md#targets-coprime-to-three).
+The interpolation improvement remains outside Lean. This proof uses only
 the pinned [upstream result](https://github.com/Leeham06972452/relaxed-collatz-conjecture/blob/c647b37ea852839c70535d32f80eba1755bf1cbe/paper.tex),
 the exact [finite checks](check.py) described below and the elementary
 arithmetic estimate of [the interpolation argument](../recurrence/ladder.md)
