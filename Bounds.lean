@@ -1,4 +1,6 @@
 import Bounds.Descent
+import Bounds.BudgetLimit
+import Bounds.EntropyJump
 import Bounds.LadderSpeedEnclose
 import Bounds.EntropyDual
 import Bounds.PriceFlat

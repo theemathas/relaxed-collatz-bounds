@@ -121,6 +121,18 @@ run_cmd do
       (``Bounds.Speed.Certificate.verify_complete,true),
       (``Bounds.Price.cheap_window,false),
       (``Bounds.Price.flat_rare,false),
+      (``Bounds.Entropy.jump_rank,false),
+      (``Bounds.Entropy.jump_count,false),
+      (``Bounds.Price.μ_strict,false),
+      (``Bounds.Price.μ_limit,false),
+      (``Bounds.Price.speed_limit,false),
+      (``Bounds.Price.under_bound,true),
+      (``Bounds.Price.speed_tails,true),
+      (``Bounds.Budget.feasible,false),
+      (``Bounds.Budget.curve_below,false),
+      (``Bounds.Budget.limit_zero,false),
+      (``Bounds.Budget.speed_tails,true),
+      (``Bounds.Budget.typical,true),
       (``Bounds.Compression.eliminate,false), (``Bounds.Compression.modular_count,false),
       (``Bounds.Compression.few_scales,false), (``Bounds.sparseBlocks,true),
       (``Bounds.runs_of_sparse,false), (``Bounds.subquadratic_of_sparse,true), (``Bounds.tau_subquadratic,true),
@@ -374,3 +386,19 @@ example : ∃ C : ℕ, ∀ L x y, 0 < x → y%3 ≠ 0 →
 #print axioms Bounds.Speed.Certificate.verify_complete
 #print axioms Bounds.Price.cheap_window
 #print axioms Bounds.Price.flat_rare
+
+#check Bounds.Budget.typical
+#check Bounds.Budget.speed_tails
+#check Bounds.Price.speed_tails
+#print axioms Bounds.Entropy.jump_rank
+#print axioms Bounds.Entropy.jump_count
+#print axioms Bounds.Price.μ_strict
+#print axioms Bounds.Price.μ_limit
+#print axioms Bounds.Price.speed_limit
+#print axioms Bounds.Price.under_bound
+#print axioms Bounds.Price.speed_tails
+#print axioms Bounds.Budget.feasible
+#print axioms Bounds.Budget.curve_below
+#print axioms Bounds.Budget.limit_zero
+#print axioms Bounds.Budget.speed_tails
+#print axioms Bounds.Budget.typical
