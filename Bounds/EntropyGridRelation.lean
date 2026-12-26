@@ -58,32 +58,67 @@ private lemma count (hd : d+1 ≤ 2^R) (hA : A = (h+R+5)*d+1) :
   rw [← pow_mul,← pow_mul]
   exact Nat.pow_lt_pow_right (by decide) (by nlinarith only [hA])
 
-private def row (a : Fin (d+1) → ℤ) (W : ℕ → ℤ) (j : ℕ) : ℤ :=
-  ∑ i, a i * W (i.val+j)
+private def row (a : Fin (d+1) → ℤ) (Y : Fin (d+1) → ℕ → ℤ) (j : ℕ) : ℤ :=
+  ∑ i, a i * Y i j
 
-private lemma row_divides (a : Fin (d+1) → ℤ)
+private lemma row_divides {p q : ℕ → ℕ} {Y : Fin (d+1) → ℕ → ℤ}
+    (a : Fin (d+1) → ℤ)
     (he : ∀ j : Fin d, (∑ i, a i *
-      ((2:ℤ)^v*W (i.val+j.val+1)-3^t*W (i.val+j.val))) = 0) :
-    ((2:ℤ)^v)^d ∣ row a W 0 := by
-  have hs (j : ℕ) (hj : j < d) : 3^t*row a W j = 2^v*row a W (j+1) := by
+      ((2:ℤ)^q (j.val+1)*Y i (j.val+1)-3^p j.val*Y i j.val)) = 0) :
+    (2:ℤ)^(∑ j ∈ range d, q (j+1)) ∣ row a Y 0 := by
+  have hs (j : ℕ) (hj : j < d) : 3^p j*row a Y j = 2^q (j+1)*row a Y (j+1) := by
     apply Eq.symm
     apply sub_eq_zero.mp
     rw [row,row,mul_sum,mul_sum,← sum_sub_distrib]
     refine Eq.trans (sum_congr rfl ?_) (he ⟨j,hj⟩)
     intro i _
     dsimp only
-    rw [Nat.add_assoc]
     ring
   have h (j : ℕ) (hj : j ≤ d) :
-      ((3:ℤ)^t)^j*row a W 0 = ((2:ℤ)^v)^j*row a W j := by
+      (3:ℤ)^(∑ l ∈ range j, p l)*row a Y 0 =
+        (2:ℤ)^(∑ l ∈ range j, q (l+1))*row a Y j := by
     induction j with
     | zero => simp
     | succ j ih =>
-      rw [pow_succ',pow_succ, mul_assoc,ih (by omega),mul_left_comm,hs j hj,mul_assoc]
+      rw [sum_range_succ,sum_range_succ,add_comm _ (p j),pow_add,pow_add (2:ℤ),
+        mul_assoc,ih (by omega),mul_left_comm,hs j hj,mul_assoc]
   have hc : IsCoprime (2:ℤ) 3 := ⟨-1,1,by decide⟩
-  apply (hc.pow.pow (m:=d) (n:=d) (x:=(2:ℤ)^v) (y:=(3:ℤ)^t)).dvd_of_dvd_mul_left
+  apply (hc.pow (n:=∑ l ∈ range d, p l)).dvd_of_dvd_mul_left
   rw [h _ le_rfl]
   exact dvd_mul_right _ _
+
+/-- The powers of 3 and denominator exponents may vary from row
+to row. The total denominator supplies the contradiction. -/
+theorem mixed_relation {p q : ℕ → ℕ} {Y : Fin (d+1) → ℕ → ℤ} {B : ℕ}
+    (hY : ∀ i, |(2:ℚ)^q 0 * Y i 0| ≤ 2^B)
+    (hF : ∀ i, ∀ j : Fin d, ((2:ℤ)^q (j.val+1)*Y i (j.val+1)-
+      3^p j.val*Y i j.val).natAbs ≤ 2^(h+2))
+    (hd : d+1 ≤ 2^R) (hA : A = (h+R+5)*d+1)
+    (hu : R+A+B < q 0 + ∑ j ∈ range d, q (j+1)) :
+    ∃ a : Fin (d+1) → ℤ, (∃ i, a i ≠ 0) ∧ (∀ i, (a i).natAbs ≤ 2^A) ∧
+      (∑ i, a i * Y i 0) = 0 := by
+  let F (i : Fin (d+1)) (j : Fin d) :=
+    (2:ℤ)^q (j.val+1)*Y i (j.val+1)-3^p j.val*Y i j.val
+  obtain ⟨a,ha,hb,he,_⟩ := short_slice (R:=0) (A:=2^A) F hF
+    (fun _ => 0) (by simp) (by simp) (by simpa using count hd hA)
+  refine ⟨a,ha,hb,?_⟩
+  have hf : (2:ℤ)^(q 0 + ∑ j ∈ range d, q (j+1)) ∣ (2:ℤ)^q 0 * row a Y 0 := by
+    rw [pow_add]
+    exact mul_dvd_mul_left _ (row_divides a he)
+  have hc : |(2:ℚ)^q 0 * (row a Y 0:ℚ)| ≤ 2^(R+A+B) := by
+    rw [row,Int.cast_sum,mul_sum]
+    simp only [Int.cast_mul,mul_left_comm ((2:ℚ)^q 0)]
+    exact sum_bound hb hd hY
+  have hg : |(2:ℤ)^q 0 * row a Y 0| < (2:ℤ)^(q 0 + ∑ j ∈ range d, q (j+1)) := by
+    exact_mod_cast hc.trans_lt (pow_lt_pow_right₀ (by norm_num : (1:ℚ) < 2) hu)
+  change row a Y 0 = 0
+  by_contra hn
+  rw [← Int.natAbs_dvd_natAbs] at hf
+  have hh := Nat.le_of_dvd (Int.natAbs_pos.mpr (mul_ne_zero
+    (by positivity : (2:ℤ)^q 0 ≠ 0) hn)) hf
+  rw [Int.natAbs_pow] at hh
+  rw [← Int.natCast_natAbs] at hg
+  exact hg.not_ge (by exact_mod_cast hh)
 
 private lemma word_size (hr₀ : 1 ≤ r) (hr₁ : r ≤ 3)
     (ht : |T| ≤ 2^(X+h))
@@ -111,31 +146,16 @@ theorem relation (hr : r = (3:ℚ)^t/2^v) (hr₀ : 1 ≤ r) (hr₁ : r ≤ 3)
     (hu : X+(R+A+h+2*d+1) < v*(d+1)) :
     ∃ a : Fin (d+1) → ℤ, (∃ i, a i ≠ 0) ∧ (∀ i, (a i).natAbs ≤ 2^A) ∧
       (∑ i, a i * W i.val) = 0 := by
-  let F (i : Fin (d+1)) (j : Fin d) :=
-    (2:ℤ)^v * W (i.val+j.val+1)-3^t * W (i.val+j.val)
-  have hF (i : Fin (d+1)) (j : Fin d) : (F i j).natAbs ≤ 2^(h+2) :=
-    jump_bound hr hr₀ hr₁ hw _ (by omega)
-  obtain ⟨a,ha,hb,he,_⟩ := short_slice (R:=0) (A:=2^A) F hF
-    (fun _ => 0) (by simp) (by simp) (by simpa using count hd hA)
-  refine ⟨a,ha,hb,?_⟩
-  have hf : (2:ℤ)^(v*(d+1)) ∣ (2:ℤ)^v * row a W 0 := by
-    rw [pow_mul,pow_succ']
-    exact mul_dvd_mul_left _ (row_divides a he)
-  have hc : |(2:ℚ)^v * (row a W 0:ℚ)| ≤ 2^(R+A+(X+h+2*d+1)) := by
-    rw [row,Int.cast_sum,mul_sum]
-    simp only [Nat.add_zero,Int.cast_mul,mul_left_comm ((2:ℚ)^v)]
-    exact sum_bound hb hd (word_size hr₀ hr₁ ht hw)
-  have hg : |(2:ℤ)^v * row a W 0| < (2:ℤ)^(v*(d+1)) := by
-    exact_mod_cast hc.trans_lt (pow_lt_pow_right₀ (by norm_num : (1:ℚ) < 2)
-      (show R+A+(X+h+2*d+1) < v*(d+1) by omega))
-  have hz : row a W 0 = 0 := by
-    by_contra hn
-    rw [← Int.natAbs_dvd_natAbs] at hf
-    have hh := Nat.le_of_dvd (Int.natAbs_pos.mpr (mul_ne_zero
-      (by positivity : (2:ℤ)^v ≠ 0) hn)) hf
-    rw [Int.natAbs_pow] at hh
-    rw [← Int.natCast_natAbs] at hg
-    exact hg.not_ge (by exact_mod_cast hh)
-  simpa [row] using hz
+  have hY (i : Fin (d+1)) : |(2:ℚ)^v * W (i.val+0)| ≤ 2^(X+h+2*d+1) :=
+    word_size hr₀ hr₁ ht hw i
+  have hF (i : Fin (d+1)) (j : Fin d) :
+      ((2:ℤ)^v * W (i.val+(j.val+1))-3^t * W (i.val+j.val)).natAbs ≤ 2^(h+2) := by
+    rw [← add_assoc]
+    exact jump_bound hr hr₀ hr₁ hw _ (by omega)
+  apply mixed_relation (Y:=fun i j => W (i.val+j)) (p:=fun _ => t) (q:=fun _ => v)
+    hY hF hd hA
+  rw [sum_const,card_range,smul_eq_mul,Nat.mul_comm d]
+  rw [Nat.mul_succ] at hu
+  omega
 
 end Bounds.Entropy.Grid
