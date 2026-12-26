@@ -72,7 +72,7 @@ lemma advance (hb : 40 < b) (hl : 20 ≤ ratio a b) (hh : ratio a b ≤ 60) :
 
 theorem search (hy : y%3 ≠ 0) (hl : 20 ≤ ratio a b) (hh : ratio a b ≤ 60) :
     ∃ s u z, s ≤ b ∧ u ≤ a ∧ u ≤ s ∧
-      Runs z (a-u) (b-s) y ∧ ratio (a-u) (b-s) ≤ 60 ∧
+      Runs z (a-u) (b-s) y ∧ (1 ≤ ratio (a-u) (b-s) ∧ ratio (a-u) (b-s) ≤ 60) ∧
       |(z:ℚ)-ratio (a-u) (b-s)*y| ≤ 15 ∧
       2^s ∣ 2^42 * ⌊ratio a b*y⌋₊ ∧
       (40 < s → Bad (⌊ratio a b*y⌋₊ % 1024)) := by
@@ -101,7 +101,7 @@ theorem search (hy : y%3 ≠ 0) (hl : 20 ≤ ratio a b) (hh : ratio a b ≤ 60) 
         rw [ratio,div_le_iff₀ (by positivity)] at hh
         linarith
       obtain ⟨k,hk,p⟩ := one_target checked ha' (by omega) hy hl h
-      refine ⟨0,0,_,by omega,by omega,by omega,p,hh,?_,one_dvd _,by omega⟩
+      refine ⟨0,0,_,by omega,by omega,by omega,p,⟨by simpa using (show 1 ≤ ratio a b by linarith),hh⟩,?_,one_dvd _,by omega⟩
       have lo := Nat.floor_le (mul_nonneg (ratio_pos a b).le (Nat.cast_nonneg (α:=ℚ) y))
       have hi := Nat.lt_floor_add_one (ratio a b*y)
       simp only [Nat.sub_zero]
