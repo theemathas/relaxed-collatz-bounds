@@ -1,4 +1,4 @@
-import Bounds.BasinMeanScale
+import Bounds.BasinAveragedBand
 
 /-!
 # Exponential moments at a controlled block scale
@@ -12,14 +12,6 @@ open Real Density
 open scoped Classical
 
 variable {C u s : ℝ} {n m i d : ℕ}
-
-theorem inc_abs (i n d x : ℕ) : |inc i n d x| ≤ n := by
-  unfold inc
-  rw [abs_le]
-  have h := mul_le_mul_of_nonneg_right μ_half (Nat.cast_nonneg (α:=ℝ) n)
-  have h' : (count i n d x:ℝ) ≤ n := by exact_mod_cast count_bound i n d x
-  constructor <;> linarith only [h,h',Nat.cast_nonneg (α:=ℝ) (count i n d x),
-    mul_nonneg μ_nonneg (Nat.cast_nonneg (α:=ℝ) n),Nat.cast_nonneg (α:=ℝ) n]
 
 private theorem mgf_step {f : ℕ → ℝ} (hf : ∀ x, |f x| ≤ u) (hu : u ≤ 1) :
     avg n (fun x => exp (f x)) ≤ exp (avg n f+u^2) := by
@@ -56,11 +48,11 @@ private theorem inc_mgf (hu' : u ≤ 1)
   linarith only [h₂,mul_le_mul_of_nonneg_left hs (abs_nonneg s),
     congrArg (·*u) ht]
 
-theorem mgf_of_mean (hc : 1 ≤ C)
+theorem mgf_conditioned (hc : 1 ≤ C)
     (hm : 0 < m) (hu : 0<u) (hu' : u ≤ 1)
     (hs : ∀ i d : ℕ, d < 2^i → |avg m (inc i m d)| ≤ 10*C*(u*m))
-    (ht : |s| *m=u) (n : ℕ) :
-    avg n (fun x => exp (s*score n x)) ≤ exp ((10*C+1)*|s| *u*n + u) := by
+    (ht : |s| *m=u) (n : ℕ) {a b : ℕ} (hb : b < 2^a) :
+    avg n (fun x => exp (s*inc a n b x)) ≤ exp ((10*C+1)*|s| *u*n + u) := by
   induction n using Nat.strong_induction_on with
   | h n ih =>
     by_cases hn : n<m
@@ -68,9 +60,9 @@ theorem mgf_of_mean (hc : 1 ≤ C)
       apply avg_mono
       intro x
       rw [exp_le_exp]
-      have h := (le_abs_self (s*score n x))
+      have h := (le_abs_self (s*inc a n b x))
       rw [abs_mul] at h
-      have h' := (score_abs n x).trans (Nat.cast_le (α:=ℝ) |>.mpr hn.le)
+      have h' := (inc_abs a n b x).trans (Nat.cast_le (α:=ℝ) |>.mpr hn.le)
       have hc' := zero_lt_one.trans_le hc
       linarith only [h,mul_le_mul_of_nonneg_left h' (abs_nonneg s),ht,
         show (0:ℝ) ≤ (10*C+1)*|s| *u*n by positivity]
@@ -78,15 +70,22 @@ theorem mgf_of_mean (hc : 1 ≤ C)
     rw [add_comm] at hi
     have hs' := ih i (by omega)
     rw [hi,avg_split]
-    simp only [score_add,mul_add s,exp_add,avg_mul]
-    apply le_trans (b:=avg i (fun d => exp (s*score i d)*exp ((10*C+1)*|s| *u*m)))
+    simp only [inc_add,mul_add s,exp_add,avg_mul]
+    apply le_trans (b:=avg i (fun d => exp (s*inc a i b d)*exp ((10*C+1)*|s| *u*m)))
     · exact avg_local i (fun d hd' => mul_le_mul_of_nonneg_left
-        (inc_mgf hu' (hs i d hd') ht) (exp_pos _).le)
+        (inc_mgf hu' (hs (a+i) (b+2^a*d) (digits_lt hb hd')) ht) (exp_pos _).le)
     rw [avg_mul']
     apply le_trans (mul_le_mul_of_nonneg_right hs' (exp_pos _).le)
     rw [←exp_add,←exp_add]
     push_cast
     exact le_of_eq (by congr 1;ring)
+
+theorem mgf_of_mean (hc : 1 ≤ C)
+    (hm : 0 < m) (hu : 0<u) (hu' : u ≤ 1)
+    (hs : ∀ i d : ℕ, d < 2^i → |avg m (inc i m d)| ≤ 10*C*(u*m))
+    (ht : |s| *m=u) (n : ℕ) :
+    avg n (fun x => exp (s*score n x)) ≤ exp ((10*C+1)*|s| *u*n + u) := by
+  simpa only [inc_zero] using mgf_conditioned hc hm hu hu' hs ht n (a:=0) (b:=0) (by simp)
 
 theorem mgf (hc : 1 ≤ C) (hd : Domination C)
     (hm : 0 < m) (hu : 0<u) (hu' : u ≤ 1) (hs : Control C m (u*m))
