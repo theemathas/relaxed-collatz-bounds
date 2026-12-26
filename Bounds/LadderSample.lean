@@ -1,5 +1,6 @@
 import Bounds.LadderDivisibility
 import Bounds.LadderStep
+import Bounds.LadderSampleRuns
 
 /-!
 # Near-multiples supplied by a sparse expansion
@@ -154,16 +155,19 @@ private theorem sample_size {D x R n L : ℕ} {A : ℚ}
 private theorem orient {n t v : ℕ} {r : ℚ}
     (hn : 0 < n) (q b : ℕ) (ho : ratio t v = r ∨ ratio t v * r = 1) :
     ∃ k < n, ∃ f : ℕ → ℕ,
+      (Monotone f ∨ Antitone f) ∧ (∀ i < n, f (f i) = i) ∧
       (∀ i < n, f i < n) ∧ (∀ i < n, ∀ j < n, f i = f j → i = j) ∧
       ∀ u < n, scaleAt (q+t*k) (b+v*k) * r^(f u) = scaleAt (q+t*u) (b+v*u) := by
   rcases ho with h|h
-  · refine ⟨n-1,by omega,fun i => n-1-i, by intro i hi; change n-1-i < n; omega,
+  · refine ⟨n-1,by omega,fun i => n-1-i,
+      .inr (by intro i j h; dsimp; omega), by intro i hi; dsimp; omega,
+      by intro i hi; change n-1-i < n; omega,
       by intro i hi j hj he; change n-1-i = n-1-j at he; omega, ?_⟩
     intro u hu
     apply mul_right_cancel₀ (pow_ne_zero u (RelaxedCollatz.ratio_pos t v).ne')
     rw [scale_step q b t v u, ← h, mul_assoc, ← pow_add,
       show n-1-u+u=n-1 by omega, scale_step]
-  · refine ⟨0,hn,id,fun _ h => h,fun _ _ _ _ h => h,?_⟩
+  · refine ⟨0,hn,id,.inl monotone_id,fun _ _ => rfl,fun _ h => h,fun _ _ _ _ h => h,?_⟩
     intro u _
     apply mul_right_cancel₀ (pow_ne_zero u (RelaxedCollatz.ratio_pos t v).ne')
     have h' : r * ratio t v = 1 := (mul_comm _ _).trans h
@@ -172,6 +176,59 @@ private theorem orient {n t v : ℕ} {r : ℚ}
 
 /-- Arithmetic transfer into a geometric progression with increasing
 ratio. Reflection of sample indices handles the opposite orientation. -/
+theorem sampled_with_runs {J K L R n x y a B t v G W : ℕ} {r : ℚ}
+    (hsparse : SparseEq J K L x y a B)
+    (hJ : J ≤ 2^R) (hK : K ≤ 2^R)
+    (hx : 2^L ≤ x) (hx' : x ≤ 2^(L+1))
+    (hn : 0 < n) (hL : R+n+3 ≤ L) (hL' : 2*n ≤ L)
+    (hG : R+n ≤ G) (hW : n+2+3*R ≤ W)
+    (hr : 1 < r) (hu : r ≤ 2) (ho : ratio t v = r ∨ ratio t v * r = 1)
+    (hB : 2*(J*(2*G+1))+v*n+G ≤ B) :
+    ∃ V ⊆ range n, n ≤ 2*V.card ∧ (ends V).card ≤ J+1 ∧
+      ∃ T : ℚ, |T| ≤ 2^(2*L) ∧ 2^(L/2) ≤ T ∧
+        ∀ i ∈ V, Near G W (T * r^i) := by
+  classical
+  obtain ⟨D,c,i,j,hD,hD',ht,he⟩ := hsparse
+  obtain ⟨b,hb,U₀,hU₀,hd₀,hsep₀⟩ := select_half (n:=n) (G:=G) j v
+  let U := (range n).filter (fun u => Separated G j (b+v*u))
+  have hU : U ⊆ range n := filter_subset _ _
+  have hsep (u : ℕ) (hu : u ∈ U) := (mem_filter.mp hu).2
+  have hsub : U₀ ⊆ U := fun u hu => mem_filter.mpr ⟨hU₀ hu,hsep₀ u hu⟩
+  have hd := hd₀.trans (Nat.mul_le_mul_left _ (card_le_card hsub))
+  obtain ⟨q,ha,ha'⟩ := anchor b
+  obtain ⟨k,hk,f,hmono,hinv,hf,hfi,hor⟩ := orient hn q b ho
+  have hsubset : U.image f ⊆ range n := by
+    intro z hz
+    obtain ⟨i,hi,rfl⟩ := mem_image.mp hz
+    exact mem_range.mpr (hf i (mem_range.mp (hU hi)))
+  have hcard : (U.image f).card = U.card := card_image_of_injOn
+    (fun i hi j hj h => hfi i (mem_range.mp (hU hi)) j (mem_range.mp (hU hj)) h)
+  obtain ⟨hkl,hku⟩ := drift ha ha' hr hu ho hk
+  obtain ⟨htl,htu⟩ := sample_size hD (hD'.trans hK) hL hL' hx hx' hkl hku (scale_pos _ _)
+  have hruns : (ends (U.image f)).card ≤ J+1 := by
+    apply sample_runs (G:=G) (j:=j) (F:=fun i => b+v*f i) _ hsubset
+    · intro i hi
+      constructor
+      · intro hi'
+        obtain ⟨u,hu,rfl⟩ := mem_image.mp hi'
+        rw [hinv u (mem_range.mp (hU hu))]
+        exact hsep u hu
+      · intro h
+        exact mem_image.mpr ⟨f i,mem_filter.mpr ⟨mem_range.mpr (hf i hi),h⟩,hinv i hi⟩
+    · rcases hmono with h|h
+      · exact .inl (fun _ _ hij => Nat.add_le_add_left (Nat.mul_le_mul_left _ (h hij)) _)
+      · exact .inr (fun _ _ hij => Nat.add_le_add_left (Nat.mul_le_mul_left _ (h hij)) _)
+  refine ⟨_,hsubset,by rwa [hcard],hruns,_,htu,htl,?_⟩
+  intro z hz
+  obtain ⟨u,huU,rfl⟩ := mem_image.mp hz
+  have hun := mem_range.mp (hU huU)
+  have hb' : b + v*u + G ≤ B := by
+    have := Nat.mul_le_mul_left v hun.le
+    omega
+  obtain ⟨hul,huu⟩ := drift ha ha' hr hu ho hun
+  rw [mul_right_comm, hor u hun]
+  exact one_sample hJ hK hG hW ht he hb' (hsep u huU) hul huu
+
 theorem sampled {J K L R n x y a B t v G W : ℕ} {r : ℚ}
     (hsparse : SparseEq J K L x y a B)
     (hJ : J ≤ 2^R) (hK : K ≤ 2^R)
@@ -183,27 +240,8 @@ theorem sampled {J K L R n x y a B t v G W : ℕ} {r : ℚ}
     ∃ V ⊆ range n, n ≤ 2*V.card ∧
       ∃ T : ℚ, |T| ≤ 2^(2*L) ∧ 2^(L/2) ≤ T ∧
         ∀ i ∈ V, Near G W (T * r^i) := by
-  obtain ⟨D,c,i,j,hD,hD',ht,he⟩ := hsparse
-  obtain ⟨b,hb,U,hU,hd,hsep⟩ := select_half (n:=n) (G:=G) j v
-  obtain ⟨q,ha,ha'⟩ := anchor b
-  obtain ⟨k,hk,f,hf,hfi,hor⟩ := orient hn q b ho
-  have hsubset : U.image f ⊆ range n := by
-    intro z hz
-    obtain ⟨i,hi,rfl⟩ := mem_image.mp hz
-    exact mem_range.mpr (hf i (mem_range.mp (hU hi)))
-  have hcard : (U.image f).card = U.card := card_image_of_injOn
-    (fun i hi j hj h => hfi i (mem_range.mp (hU hi)) j (mem_range.mp (hU hj)) h)
-  obtain ⟨hkl,hku⟩ := drift ha ha' hr hu ho hk
-  obtain ⟨htl,htu⟩ := sample_size hD (hD'.trans hK) hL hL' hx hx' hkl hku (scale_pos _ _)
-  refine ⟨_,hsubset,by rwa [hcard],_,htu,htl,?_⟩
-  intro z hz
-  obtain ⟨u,huU,rfl⟩ := mem_image.mp hz
-  have hun := mem_range.mp (hU huU)
-  have hb' : b + v*u + G ≤ B := by
-    have := Nat.mul_le_mul_left v hun.le
-    omega
-  obtain ⟨hul,huu⟩ := drift ha ha' hr hu ho hun
-  rw [mul_right_comm, hor u hun]
-  exact one_sample hJ hK hG hW ht he hb' (hsep u huU) hul huu
+  obtain ⟨V,hV,hd,_,hw⟩ :=
+    sampled_with_runs hsparse hJ hK hx hx' hn hL hL' hG hW hr hu ho hB
+  exact ⟨V,hV,hd,hw⟩
 
 end Bounds.Ladder
