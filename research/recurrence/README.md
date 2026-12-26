@@ -2,7 +2,7 @@
 
 These notes form several independent arguments. The [formalization
 map](../../LEAN.md) identifies the statements checked in Lean. All
-other results here are mathematical drafts, including two computational
+other results here are mathematical drafts, including computational
 studies with reproduction instructions. No proof or disproof of the
 uniform logarithmic bound is claimed.
 
@@ -103,11 +103,20 @@ the $S$-adic Subspace Theorem.
   exception cap the worst-case limsup of length per natural logarithm
   is at least $3/\ln(4/3)+1/\ln2+1/\ln3$, allowing infinity.
 
+* [Constrained prefixes](prefix.md) separate a hard initial cap
+  from the terminal policy. They relate typical costs to ordinary
+  dynamics at fixed signed starting points, with finite checks in
+  [negative.py](negative.py).
+
 ## Questions to resume
 
 * Can one rule out the [rank failures](ranks.md) by changing the
   short-relation threshold on nested dense subsets? A fixed basis
   need not survive deletion even when the deleted fraction vanishes.
+* [Polynomial rigidity](rigidity.md) gives a second **conditional**
+  route to a power saving. A general principle about approximate
+  polynomial values with small common denominators would suffice.
+  Exact interpolation already fails for alternating residues.
 * Can [bounded digits](envelope.md) be exploited to bound repeated
   long exact valuations, or does the one-digit test already
   characterize the linear-cost problem? Only its necessity is proved.
