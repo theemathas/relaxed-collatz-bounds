@@ -1,5 +1,7 @@
 # Avoiding exceptionally close pairs on selected scales
 
+The [variable-degree argument](roth.md) now proves separation at all sufficiently large scales. This file records the earlier, narrower result.
+
 The aim here is an elementary substitute **on an unbounded set of scales**
 for one application of the $S$-adic Subspace Theorem in
 [the progression argument](../recurrence/progressions.md). We use

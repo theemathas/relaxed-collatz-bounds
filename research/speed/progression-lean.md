@@ -4,8 +4,8 @@
 a weighted extension of the worst-case lower bound in
 [progressions.md](../recurrence/progressions.md). The subsequence of
 scales needed below comes from the formal [two-base gap argument](../bounds/ridout.md).
-The proof does not assume a subspace theorem. It makes no claim here
-about **every** dyadic scale.
+The proof does not assume a subspace theorem. The last section below gives a stronger result
+for **every** sufficiently large dyadic scale using [Roth.gap](../bounds/roth.md).
 
 Write $s(r)$ for the typical coefficient of physical length plus
 $r\ge0$ times the exception count, and
@@ -133,3 +133,18 @@ every qualifying trace longer than $12.781\ln x$.
 numerical consequence and the version for every smaller constant than
 $3/\ln(4/3)+\Delta$. These are necessary conditions, including when
 no trace satisfies the allowance.
+
+## Every sufficiently long interval
+
+The stronger gap theorem now supplies separation at **all** sufficiently
+large scales. [Intervals](../../Bounds/Intervals.lean), theorem
+`Bounds.Progression.intervals`, proves the following. For
+$0<\delta<1$ and $\delta\Delta<\varepsilon$ there exists $\sigma>0$
+such that for every sufficiently large $N$ and every integer
+$N^{1-\sigma}\le H\le N$, at least $N^\delta$ integers in $[N,N+H)$
+satisfy the displayed simultaneous inequality. For the proof, choose
+$\max(0,1-\varepsilon/\Delta)<\theta<1-\delta$, then $\sigma$
+small enough that the interval still contains more than $N^\delta$
+lifts after subtracting the exceptional set for the entire ambient
+range. See [the interval count](../../Bounds/EntropyProgressionInterval.lean).
+The quantitative threshold is ineffective.
