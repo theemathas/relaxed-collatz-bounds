@@ -114,6 +114,13 @@ run_cmd do
       (``Bounds.SpeedCanonical.Pressure.bound,false),
       (``Bounds.SpeedCanonical.lower_mean,true),
       (``Bounds.SpeedCanonical.lower_speed,true),
+      (``Bounds.Entropy.short_rank,false),
+      (``Bounds.Entropy.close_ranks,false),
+      (``Bounds.Entropy.close_eq_of_stable,false),
+      (``Bounds.Speed.Certificate.verify_sound,false),
+      (``Bounds.Speed.Certificate.verify_complete,true),
+      (``Bounds.Price.cheap_window,false),
+      (``Bounds.Price.flat_rare,false),
       (``Bounds.Compression.eliminate,false), (``Bounds.Compression.modular_count,false),
       (``Bounds.Compression.few_scales,false), (``Bounds.sparseBlocks,true),
       (``Bounds.runs_of_sparse,false), (``Bounds.subquadratic_of_sparse,true), (``Bounds.tau_subquadratic,true),
@@ -358,3 +365,12 @@ example : ∃ C : ℕ, ∀ L x y, 0 < x → y%3 ≠ 0 →
 #print axioms Bounds.SpeedCanonical.Pressure.bound
 #print axioms Bounds.SpeedCanonical.lower_mean
 #print axioms Bounds.SpeedCanonical.lower_speed
+
+#check Bounds.Speed.Certificate.verify_complete
+#print axioms Bounds.Entropy.short_rank
+#print axioms Bounds.Entropy.close_ranks
+#print axioms Bounds.Entropy.close_eq_of_stable
+#print axioms Bounds.Speed.Certificate.verify_sound
+#print axioms Bounds.Speed.Certificate.verify_complete
+#print axioms Bounds.Price.cheap_window
+#print axioms Bounds.Price.flat_rare

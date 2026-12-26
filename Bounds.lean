@@ -1,4 +1,8 @@
 import Bounds.Descent
+import Bounds.LadderSpeedEnclose
+import Bounds.EntropyDual
+import Bounds.PriceFlat
+import Bounds.PriceWindow
 import Bounds.SpeedCanonical
 import Bounds.SpeedLimit
 import Bounds.LadderRatioShort
