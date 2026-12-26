@@ -1,4 +1,5 @@
 import Bounds.LadderRothPivot
+import Bounds.RothChoose
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 
@@ -10,9 +11,6 @@ namespace Bounds.Roth
 open Finset Module Submodule
 
 variable {ι : Type} [Fintype ι] {r : ℕ}
-
-def bin (m j : ι → ℕ) : ℚ :=
-  ∏ i, (Nat.choose (m i) (j i):ℚ)
 
 private theorem bin_step (x h : ℕ) :
     (x:ℚ) * x.choose h =
