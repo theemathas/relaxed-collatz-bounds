@@ -107,3 +107,29 @@ $(K+1)M$. See [ProgressionTest](../../Bounds/ProgressionTest.lean),
 [ProgressionRare](../../Bounds/ProgressionRare.lean),
 [ProgressionProfile](../../Bounds/ProgressionProfile.lean) and
 [ProgressionMany](../../Bounds/ProgressionMany.lean).
+
+## Uniformity in the allowance
+
+[PriceNet](../../Bounds/PriceNet.lean) proves that for every
+$\delta>0$ there is a finite set of prices such that every $s\ge0$
+can be rounded down to a test price $r$ while losing at most $\delta$
+in speed. Use an 8-Lipschitz bound on a compact interval and the
+finite limit for large prices. Rounding down never increases the
+exception premium. Consequently the event that **some trace** violates
+the lower bound for the curve at its own realized exception rate is
+covered by finitely many priced lower deviations. Take the largest
+required separation constant and use a union bound before selecting
+scales. In particular for every $\varepsilon>0$ infinitely many inputs
+$x$ satisfy simultaneously for all traces to 1 with $e$ exceptions
+$$
+   \frac{a+b}{\ln x}\ge
+   \mathrm{curve}(e/\ln x)+\Delta-\varepsilon .
+$$
+See [ProgressionUniform](../../Bounds/ProgressionUniform.lean),
+`Progression.frontier`. Monotonicity and the limit at zero give, for
+any sublinear allowance $E(x)=o(\ln x)$, infinitely many $x$ with
+every qualifying trace longer than $12.781\ln x$.
+[ProgressionCaps](../../Bounds/ProgressionCaps.lean) checks this
+numerical consequence and the version for every smaller constant than
+$3/\ln(4/3)+\Delta$. These are necessary conditions, including when
+no trace satisfies the allowance.
