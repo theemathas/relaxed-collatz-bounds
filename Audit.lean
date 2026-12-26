@@ -79,6 +79,17 @@ run_cmd do
       (``Bounds.Signed.moment,true),
       (``Bounds.tau_moment,true),
       (``Bounds.all_pairs_moment,true),
+      (``Bounds.Signed.Shape.transfer,false),
+      (``Bounds.Signed.all_constants,true),
+      (``Bounds.Signed.joint_lower,true),
+      (``Bounds.Signed.joint_exception_lower,true),
+      (``Bounds.ladderLog,false),
+      (``Bounds.logInput,false),
+      (``Bounds.LogSaving.transfer,false),
+      (``Bounds.Signed.log_saving,true),
+      (``Bounds.tau_log_saving,true),
+      (``Bounds.steps_log_saving,true),
+      (``Bounds.all_pairs_log_saving,true),
       (``Bounds.Compression.eliminate,false), (``Bounds.Compression.modular_count,false),
       (``Bounds.Compression.few_scales,false), (``Bounds.sparseBlocks,true),
       (``Bounds.runs_of_sparse,false), (``Bounds.subquadratic_of_sparse,true), (``Bounds.tau_subquadratic,true),
@@ -262,3 +273,23 @@ example : ∃ C : ℕ, ∀ L x y, 0 < x → y%3 ≠ 0 →
 #print axioms Bounds.Signed.moment
 #print axioms Bounds.tau_moment
 #print axioms Bounds.all_pairs_moment
+
+-- Full log saving and the scope of uniformity in signed constants.
+#print Bounds.Signed.Marked
+#check Bounds.Signed.joint_lower
+#check Bounds.Signed.joint_exception_lower
+#check Bounds.ladderLog
+#check Bounds.tau_log_saving
+#check Bounds.steps_log_saving
+#check Bounds.Signed.log_saving
+#print axioms Bounds.Signed.Shape.transfer
+#print axioms Bounds.Signed.all_constants
+#print axioms Bounds.Signed.joint_lower
+#print axioms Bounds.Signed.joint_exception_lower
+#print axioms Bounds.ladderLog
+#print axioms Bounds.logInput
+#print axioms Bounds.LogSaving.transfer
+#print axioms Bounds.Signed.log_saving
+#print axioms Bounds.tau_log_saving
+#print axioms Bounds.steps_log_saving
+#print axioms Bounds.all_pairs_log_saving

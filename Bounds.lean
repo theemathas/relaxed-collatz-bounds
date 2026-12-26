@@ -1,4 +1,6 @@
 import Bounds.Descent
+import Bounds.LogBound
+import Bounds.SparseSignedExceptions
 import Bounds.Moment
 import Bounds.SparseSignedSaving
 import Bounds.TradePareto
