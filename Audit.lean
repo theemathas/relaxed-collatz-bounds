@@ -184,6 +184,18 @@ run_cmd do
       (``Bounds.Entropy.Padic.bound,false),
       (``Bounds.Progression.intervals,true),
       (``Bounds.Progression.dyadic,true),
+      (``Bounds.Prefix.search_spec,true),
+      (``Bounds.Prefix.vote_spec,true),
+      (``Bounds.Prefix.lower,true),
+      (``Bounds.Prefix.finish,true),
+      (``Bounds.Prefix.simultaneous,true),
+      (``Bounds.Prefix.recover,true),
+      (``Bounds.Prefix.ordinary_iff,false),
+      (``Bounds.Prefix.collatz_iff,true),
+      (``Bounds.Entropy.Grid.no_grid,false),
+      (``Bounds.Entropy.Grid.sparse_support,false),
+      (``Bounds.Variable.upper,true),
+      (``Bounds.Tensor.obstruction,false),
       (``Bounds.Compression.eliminate,false), (``Bounds.Compression.modular_count,false),
       (``Bounds.Compression.few_scales,false), (``Bounds.sparseBlocks,true),
       (``Bounds.runs_of_sparse,false), (``Bounds.subquadratic_of_sparse,true), (``Bounds.tau_subquadratic,true),
@@ -520,3 +532,21 @@ example : ∃ C : ℕ, ∀ L x y, 0 < x → y%3 ≠ 0 →
 #print axioms Bounds.Entropy.Padic.bound
 #print axioms Bounds.Progression.intervals
 #print axioms Bounds.Progression.dyadic
+
+#check Bounds.Prefix.recover
+#check Bounds.Prefix.collatz_iff
+#print Bounds.Prefix.ordinary
+#check Bounds.Variable.upper
+#check Bounds.Entropy.Grid.sparse_support
+#print axioms Bounds.Prefix.search_spec
+#print axioms Bounds.Prefix.vote_spec
+#print axioms Bounds.Prefix.lower
+#print axioms Bounds.Prefix.finish
+#print axioms Bounds.Prefix.simultaneous
+#print axioms Bounds.Prefix.recover
+#print axioms Bounds.Prefix.ordinary_iff
+#print axioms Bounds.Prefix.collatz_iff
+#print axioms Bounds.Entropy.Grid.no_grid
+#print axioms Bounds.Entropy.Grid.sparse_support
+#print axioms Bounds.Variable.upper
+#print axioms Bounds.Tensor.obstruction
