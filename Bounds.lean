@@ -1,4 +1,5 @@
 import Bounds.Descent
+import Bounds.TradePareto
 import Bounds.TradeGap
 import Bounds.SparseReverseSaving
 import Bounds.Rate

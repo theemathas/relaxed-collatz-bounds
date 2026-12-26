@@ -63,6 +63,12 @@ run_cmd do
       (``Bounds.Trade.reciprocal,true),
       (``Bounds.Trade.Route.count,false),
       (``Bounds.Trade.Route.loss_le,false),
+      (``Bounds.Trade.reduce,false),
+      (``Bounds.Trade.min_charge,false),
+      (``Bounds.Trade.cost_formula,true),
+      (``Bounds.Trade.simultaneous,true),
+      (``Bounds.Trade.exact_above,true),
+      (``Bounds.Trade.pareto,true),
       (``Bounds.Compression.eliminate,false), (``Bounds.Compression.modular_count,false),
       (``Bounds.Compression.few_scales,false), (``Bounds.sparseBlocks,true),
       (``Bounds.runs_of_sparse,false), (``Bounds.subquadratic_of_sparse,true), (``Bounds.tau_subquadratic,true),
@@ -206,3 +212,16 @@ example : ∀ d : ℕ, ∃ N : ℕ, ∀ x : ℕ, N ≤ x →
 #print axioms Bounds.Trade.reciprocal
 #print axioms Bounds.Trade.Route.count
 #print axioms Bounds.Trade.Route.loss_le
+
+#print Bounds.Trade.Efficient
+#print Bounds.Trade.MinCharge
+#check Bounds.Trade.cost_formula
+#check Bounds.Trade.simultaneous
+#check Bounds.Trade.exact_above
+#check Bounds.Trade.pareto
+#print axioms Bounds.Trade.reduce
+#print axioms Bounds.Trade.min_charge
+#print axioms Bounds.Trade.cost_formula
+#print axioms Bounds.Trade.simultaneous
+#print axioms Bounds.Trade.exact_above
+#print axioms Bounds.Trade.pareto
