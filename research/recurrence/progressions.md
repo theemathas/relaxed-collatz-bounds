@@ -229,4 +229,3 @@ suffixes with near-maximal $A_B$. It gives no such estimate for
 the single lift $y=1$. In particular (2) is a one-sided bound.
 A large-deviation bound uniform over individual inputs would require
 an argument beyond (3).
-

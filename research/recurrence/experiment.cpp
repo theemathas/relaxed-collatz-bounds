@@ -96,4 +96,3 @@ int main() {
   one_digit();
   envelope();
 }
-

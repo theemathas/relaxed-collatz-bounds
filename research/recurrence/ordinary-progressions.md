@@ -311,4 +311,3 @@ references in [the base clock proof](../audit/timed.md) and
 uniformity even with moduli growing like a high power of the sample
 size, under the stated restriction on prime factors. We have not
 established priority.
-

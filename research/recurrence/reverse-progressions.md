@@ -278,4 +278,3 @@ is $O(e^{-c_2\sqrt L})$. At the end the unit is at most
 $3\cdot3^{2h}$, so the [reverse quadratic bound](../reverse/proof.md)
 finishes from the fixed source at additional cost $O_w(h^2)$.
 Taking $p_+$ close to $\nu$ and $\lambda_0$ small proves (1).
-

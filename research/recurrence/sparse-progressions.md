@@ -482,4 +482,3 @@ for large $L$ since $A\le B/\alpha+O(1)$.
 Apply the upper construction at the new scale with
 $E-e_0\sim E$. Adding the prefix cost $B+A+o(T)$ proves (3)
 and its stated failure estimate.
-
