@@ -237,7 +237,8 @@ rescaling. This is an all-input result.
 [Prefix.recover and Prefix.collatz_iff](recurrence/prefix-lean.md)
 use a finite majority comparison on the lifts $d+2^M y$ to recover
 the minimum exception threshold of a fixed positive $d$ eventually.
-Only the first $M$ halvings of each lift are subject to the cap.
+The cap counts ups at even inputs through the $M$th halving of
+that lift. Later operations are unrestricted.
 Ordinary Collatz is equivalent to infinitely many passing zero-cap
 ballots for each $d$. There is no effective stabilization bound here.
 
@@ -248,7 +249,7 @@ All densities here are natural. The convergence density of ordinary
 Collatz is **unknown**.
 
 * [Ordinary.visit_power](../Bounds/OrdinaryPower.lean). For each
-  $C>B_0$, some $a,K>0$ work for every $N,z\ge0$. Among $1\le x\le N$
+  $C>B_0$, some $a,K>0$ work for all integers $N,z\ge0$. Among $1\le x\le N$
   at most $KN e^{-az}$ lack a visit to $[1,2^z]$ at an integer
   time in $[\ln x/20,C\ln x]$. This is a visit, possibly a return.
   For either $R(x)$ the minimum relaxed suffix length after such
@@ -257,10 +258,10 @@ Collatz is **unknown**.
   $$
      \sum_{1\le x\le N} \exp\!\left(c\sqrt{R(x)\ln(2+R(x))}\right)\le K'N
   $$
-  for some $c,K'>0$ (ending_exp and exception_exp). Thus the proposed
-  one-bit corollary is more than sufficient for a density-one path
-  with all exceptions in a final $o(\ln x)$ segment. For the direct
-  path version see [Limits.route](../Bounds/EntropyRoute.lean).
+  for some $c,K'>0$ (ending_exp and exception_exp). This strengthens the
+  proposed one-bit corollary. For each $\epsilon>0$, on a set of
+  natural density one there is a path of at most $(B_0+\epsilon)\ln x$
+  steps with all exceptions in a final $o(\ln x)$ segment. See [Limits.route](../Bounds/EntropyRoute.lean).
 * [Limits.passage](../Bounds/EntropyPassage.lean). Outside at most
   $KN e^{-az}$ inputs below $N$, every real $2^z\le y\le x$
   simultaneously has an ordinary first passage with

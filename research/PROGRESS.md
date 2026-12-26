@@ -174,3 +174,13 @@ Lean theorems toward the second session's results.
   Proved logarithmic error in the lower-tail exponent at every
   threshold and every prescribed prefix. All 3,841 build jobs
   succeeded. Started the integrated final axiom audit.
+* 10:42–10:53. Extended the lower-tail theorem to tracking arbitrary
+  curves with slopes up to the mean. Correcting counts on a small
+  fraction of the bits keeps the error bounded over the full word.
+  Proved matching exponential rates with arbitrarily small loss
+  for straight lines. The combined build reached 3,850 jobs.
+* 10:53–11:01. Checked quantifiers and proof-guide wording, added
+  module coverage and audited the full declaration set, including
+  private helpers. The first attempt at a separate kernel replay
+  stopped at a native decision. Retried over the nine native
+  modules and their prerequisites.
