@@ -8,7 +8,7 @@ noncomputable section
 namespace Bounds.Tao
 open Filter
 
-theorem layers {B : ℕ} (hb : 0 < B)
+theorem pulse_layers {B : ℕ} (hb : 0 < B)
     (hp : ∀ᶠ q : ℕ in atTop, PulseBound q (q^B)) (n : ℕ) :
     ∀ᶠ q : ℕ in atTop, ∀ s E, E ≤ s → q^(B+1) ≤ s →
       ∀ F, Loose E F → Band F (50^n*s) (targetMass q n) := by
@@ -50,7 +50,7 @@ theorem decay : Decay := by
   let n := (B+1)*A
   let M := 50^n
   have hm : 0 < M := by unfold M; positivity
-  obtain ⟨L,hL⟩ := eventually_atTop.1 ((layers hb hp n).and (eventually_ge_atTop 1))
+  obtain ⟨L,hL⟩ := eventually_atTop.1 ((pulse_layers hb hp n).and (eventually_ge_atTop 1))
   refine ⟨M,hm, (M*L^(B+1)+1:ℝ)^A+((M:ℝ)*4^(B+1))^A,
     by positivity,fun E r F h he k hk => ?_⟩
   by_cases hr : M*L^(B+1) ≤ r
