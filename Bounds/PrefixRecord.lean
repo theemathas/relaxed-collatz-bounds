@@ -65,8 +65,37 @@ lemma cross_any (hs : 0 < s) (q : Trace x a M y e)
     change s ≤ _ at h₃
     linarith only [hhi,h₃,hs]
   · rw [slope_add]
-    change s < _
     linarith only [hlo]
+
+theorem force_any {S : ℝ} (hs : 0 < S)
+    (q : Trace (input 0 M d y) a M z e)
+    (guard : ∀ {a' b' y' e'}, Trace (input 0 M d y) a' b' y' e' → b' ≤ M → e' ≤ e →
+      S ≤ slope a' b')
+    (hx : 0 < input 0 M d y)
+    (hbar : 2 ≤ S * input 0 M d y)
+    (w : Trace z i j 1 f) (s : Setting D 0 t p) (hh : 0 < h)
+    (htime : D*log 2 ≤ (1+p-D*drift p)*h)
+    (good : ¬ Bad (Price.Cut t p h) 0 M d h T y) (hT : a+M+i+j ≤ T) :
+    (a:ℝ)+M +
+    D*(log (input 0 M d y) + log (S) - (h+3:ℝ)*log 2)
+    ≤ (a:ℝ)+M+i+j := by
+  obtain ⟨u,v,z',g₁,k,l,g₂,m,q',hu,hv,hh'⟩ := cross_any hs q guard hx hbar w
+  have hg : ¬ Hit (Price.Cut t p h) (k+l) (2^h) z' := by
+    rintro ⟨u',v',w',g',m',hk,h₁,h₂⟩
+    exact good ⟨_,_,_,_,m.append m',by omega,by omega,h₁,h₂⟩
+  have h₂ : D*(log z' - (h+1:ℝ)*log 2) ≤ (k:ℝ)+l := by
+    simpa using Price.lower_remaining s.charge s.price s.rate le_rfl s.rel
+      s.step.le s.up s.gain hh htime (m.path.pos hx) hg (.nil z') q' (by omega)
+  have h₃ := log_le_log (mul_pos (slope_pos _ _) (Nat.cast_pos (α:=ℝ) |>.mpr hx)) m.path.lower
+  rw [log_mul (slope_pos _ _).ne' (by positivity)] at h₃
+  have h₄ := log_le_log hs hh'.le
+  rw [log_mul (by norm_num) (slope_pos _ _).ne',show (4:ℝ)=2*2 by norm_num,
+    log_mul (by norm_num) (by norm_num)] at h₄
+  rw [hu,hv]
+  push_cast
+  linarith only [h₂,mul_le_mul_of_nonneg_left h₃ s.rate.le,
+    mul_le_mul_of_nonneg_left h₄ s.rate.le,
+    Nat.cast_nonneg (α:=ℝ) u,Nat.cast_nonneg (α:=ℝ) v]
 
 theorem force (g : Growth d E r) (q : Trace (input 0 M d y) a M z e) (he : e ≤ E)
     (hbar : 2 ≤ barrier d M r * input 0 M d y)
@@ -80,24 +109,8 @@ theorem force (g : Growth d E r) (q : Trace (input 0 M d y) a M z e) (he : e ≤
   have hd := g.pos
   have hx : 0 < x := by unfold x input; positivity
   have hmod : x ≡ d [MOD 2^M] := by simp [x,input,Nat.ModEq]
-  obtain ⟨u,v,z',g₁,k,l,g₂,m,q',hu,hv,hh'⟩ := cross_any (exp_pos _) q
-    (fun q' hb he' => g.guard q' hmod hb (he'.trans he)) hx hbar w
-  have hg : ¬ Hit (Price.Cut t p h) (k+l) (2^h) z' := by
-    rintro ⟨u',v',w',g',m',hk,h₁,h₂⟩
-    exact good ⟨_,_,_,_,m.append m',by omega,by omega,h₁,h₂⟩
-  have h₂ : D*(log z' - (h+1:ℝ)*log 2) ≤ (k:ℝ)+l := by
-    simpa using Price.lower_remaining s.charge s.price s.rate le_rfl s.rel
-      s.step.le s.up s.gain hh htime (m.path.pos hx) hg (.nil z') q' (by omega)
-  have h₃ := log_le_log (mul_pos (slope_pos _ _) (Nat.cast_pos (α:=ℝ) |>.mpr hx)) m.path.lower
-  rw [log_mul (slope_pos _ _).ne' (by positivity)] at h₃
-  have h₄ := log_le_log (show 0 < barrier d M r from exp_pos _) hh'.le
-  rw [log_mul (by norm_num) (slope_pos _ _).ne',show (4:ℝ)=2*2 by norm_num,
-    log_mul (by norm_num) (by norm_num)] at h₄
-  dsimp [x] at h₃
-  rw [hu,hv]
-  push_cast
-  linarith only [h₂,mul_le_mul_of_nonneg_left h₃ s.rate.le,
-    mul_le_mul_of_nonneg_left h₄ s.rate.le,g.prefix q hmod le_rfl he,
-    Nat.cast_nonneg (α:=ℝ) u,Nat.cast_nonneg (α:=ℝ) v]
+  have h₁ := force_any (S:=barrier d M r) (exp_pos _) q
+    (fun q' hb he' => g.guard q' hmod hb (he'.trans he)) hx hbar w s hh htime good hT
+  linarith only [h₁,g.prefix q hmod le_rfl he]
 
 end Bounds.Prefix
