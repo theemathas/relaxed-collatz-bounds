@@ -102,3 +102,29 @@ All work is local. Upstream remained an external dependency at
   reran the main Lean build and axiom audit, checked upstream and
   historical files for changes, and prepared the handoff and local
   backup. No pushes or external publication.
+
+## Second session
+
+Started at 05:25:26 UTC on the same date, with an active cutoff of 11:09
+and deadline 11:25:26. Pushed the first session's 84 individual
+hashes after explicit approval. Verified origin/main at `d8c6ea6`.
+New work stays on the local `work` branch. Count only compiled
+Lean theorems toward the second session's results.
+
+* 05:25–06:00. Replaced the external Subspace Theorem route by elementary
+  elimination and worked up to quantitative savings. Formalized
+  comparison results for paths with an exception cap. Began the
+  ordinary and optimized density estimates.
+* 06:00–06:45. Developed the local moment argument, entropy compression,
+  the selectable geometric stride and the signed family extensions.
+  Obtained a full factor of the logarithm of bit length in the
+  uniform saving. Formalized the ordinary-prefix corollary.
+* 06:45–07:13. Established the exact density speed by a tilted
+  first-passage argument and checked the combined axiom audit.
+  Shortened the required geometric sampling window to linear in
+  the scale ratio. Sparse arithmetic with holes remains open.
+* 07:13–07:28. Proved that finite rational certificates enclose
+  the dyadic up rate to arbitrary accuracy. Verified a separate
+  length 31 word certificate for the explicit lower coefficient
+  4.425. Extended the lower-deviation theorem to priced exceptions.
+  Developed a dual rank test from simultaneous near-integer multiples.
