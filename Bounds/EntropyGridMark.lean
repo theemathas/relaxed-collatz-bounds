@@ -107,4 +107,46 @@ theorem sparse_mark (E : Display x B R J)
     ((Nat.mul_le_mul_right _ hd').trans hsize) (by omega) hk hv
   exact ⟨u,h₀,h₁.trans_le (Nat.add_le_add_left hspan n),h₂⟩
 
+/-- Set both positions to zero in a slot with coefficient zero. -/
+private def trimmed (E : Display x B R J) : Display x B R J where
+  D := E.D
+  y := E.y
+  a := E.a
+  c := E.c
+  j := fun u => if E.c u = 0 then 0 else E.j u
+  i := fun u => if E.c u = 0 then 0 else E.i u
+  count := E.count
+  pos := E.pos
+  size := E.size
+  digits := E.digits
+  low := by
+    intro u
+    split
+    · simpa [RelaxedCollatz.ratio] using
+        one_le_pow₀ (by norm_num : (1:ℚ) ≤ 2) (n:=R)
+    · exact E.low u
+  high := by
+    intro u
+    split
+    · simpa [RelaxedCollatz.ratio] using
+        one_le_pow₀ (by norm_num : (1:ℚ) ≤ 2) (n:=R)
+    · exact E.high u
+  eqn := by
+    refine Eq.trans (congrArg ((E.D:ℚ)*x + ·) (Finset.sum_congr rfl ?_)) E.eqn
+    intro i _
+    by_cases h : E.c i = 0 <;> simp [h]
+
+/-- The off-grid mark can be required to have nonzero coefficient. -/
+theorem sparse_support (E : Display x B R J)
+    (hx : 2^X ≤ x) (hx' : x ≤ 2^(X+1)) (hB : n+5*X ≤ B)
+    (hv₀ : 0 < v) (hvX : v ≤ X) (hd : X/v+2 ≤ 2^R)
+    (hsize : (X/v+2)*(6*R+3*w+12) ≤ H)
+    (hk : X ≤ H*2^L) (hv : 10^12*(2*H)*(L+1)^2 ≤ v) :
+    ∃ u, E.c u ≠ 0 ∧ n < E.j u ∧ E.j u < n+5*X ∧
+      ∀ k : ℕ, w < Nat.dist (E.j u) (n+v*k) := by
+  obtain ⟨u,hu⟩ := sparse_mark (trimmed E) hx hx' hB hv₀ hvX hd hsize hk hv
+  by_cases hz : E.c u = 0
+  · simp [trimmed,hz] at hu
+  · exact ⟨u,hz,by simpa only [trimmed,if_neg hz] using hu⟩
+
 end Bounds.Entropy.Grid
