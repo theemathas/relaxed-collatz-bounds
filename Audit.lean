@@ -110,6 +110,10 @@ run_cmd do
       (``Bounds.Density.lower_of_speed,true),
       (``Bounds.Density.speed_tails,true),
       (``Bounds.Density.typical_speed,true),
+      (``Bounds.SpeedCanonical.pressure_of_check,false),
+      (``Bounds.SpeedCanonical.Pressure.bound,false),
+      (``Bounds.SpeedCanonical.lower_mean,true),
+      (``Bounds.SpeedCanonical.lower_speed,true),
       (``Bounds.Compression.eliminate,false), (``Bounds.Compression.modular_count,false),
       (``Bounds.Compression.few_scales,false), (``Bounds.sparseBlocks,true),
       (``Bounds.runs_of_sparse,false), (``Bounds.subquadratic_of_sparse,true), (``Bounds.tau_subquadratic,true),
@@ -348,3 +352,9 @@ example : ∃ C : ℕ, ∀ L x y, 0 < x → y%3 ≠ 0 →
 #print axioms Bounds.Density.lower_of_speed
 #print axioms Bounds.Density.speed_tails
 #print axioms Bounds.Density.typical_speed
+
+#check Bounds.SpeedCanonical.lower_speed
+#print axioms Bounds.SpeedCanonical.pressure_of_check
+#print axioms Bounds.SpeedCanonical.Pressure.bound
+#print axioms Bounds.SpeedCanonical.lower_mean
+#print axioms Bounds.SpeedCanonical.lower_speed

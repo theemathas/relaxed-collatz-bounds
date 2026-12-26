@@ -1,4 +1,5 @@
 import Bounds.Descent
+import Bounds.SpeedCanonical
 import Bounds.SpeedLimit
 import Bounds.LadderRatioShort
 import Bounds.SparseRank
