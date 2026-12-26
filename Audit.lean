@@ -216,6 +216,26 @@ run_cmd do
       (``Bounds.Progress.strong,false),
       (``Bounds.Tensor.sparse_obstruction,false),
       (``Bounds.Entropy.Arch.bound,false),
+      (``Bounds.Horizon.bound,true),
+      (``Bounds.Horizon.law,true),
+      (``Bounds.Wide.major,false),
+      (``Bounds.Wide.power,false),
+      (``Bounds.Entropy.Logs.bound,false),
+      (``Bounds.Entropy.Logs.log_bound,false),
+      (``Bounds.Clock.uniform,false),
+      (``Bounds.Cap.bounds,true),
+      (``Bounds.Limits.passage,false),
+      (``Bounds.Limits.first_passage,false),
+      (``Bounds.Limits.route,true),
+      (``Bounds.Limits.ordinary,false),
+      (``Bounds.Limits.caps,true),
+      (``Bounds.Resample.bias,false),
+      (``Bounds.Basin.uniform,false),
+      (``Bounds.Basin.collatz_density,false),
+      (``Bounds.Basin.dyadic_rate,false),
+      (``Bounds.Basin.mixed,false),
+      (``Bounds.Basin.decoupled,false),
+      (``Bounds.Basin.parity_independent,false),
       (``Bounds.Compression.eliminate,false), (``Bounds.Compression.modular_count,false),
       (``Bounds.Compression.few_scales,false), (``Bounds.sparseBlocks,true),
       (``Bounds.runs_of_sparse,false), (``Bounds.subquadratic_of_sparse,true), (``Bounds.tau_subquadratic,true),
@@ -600,3 +620,29 @@ example : ∃ C : ℕ, ∀ L x y, 0 < x → y%3 ≠ 0 →
 #print axioms Bounds.Progress.strong
 #print axioms Bounds.Tensor.sparse_obstruction
 #print axioms Bounds.Entropy.Arch.bound
+
+#print Bounds.Horizon.target
+#print Bounds.Wide.miss
+#print Bounds.Cap.Both
+#print Bounds.Clock.Accurate
+#print Bounds.Basin.Stable
+#print axioms Bounds.Horizon.bound
+#print axioms Bounds.Horizon.law
+#print axioms Bounds.Wide.major
+#print axioms Bounds.Wide.power
+#print axioms Bounds.Entropy.Logs.bound
+#print axioms Bounds.Entropy.Logs.log_bound
+#print axioms Bounds.Clock.uniform
+#print axioms Bounds.Cap.bounds
+#print axioms Bounds.Limits.passage
+#print axioms Bounds.Limits.first_passage
+#print axioms Bounds.Limits.route
+#print axioms Bounds.Limits.ordinary
+#print axioms Bounds.Limits.caps
+#print axioms Bounds.Resample.bias
+#print axioms Bounds.Basin.uniform
+#print axioms Bounds.Basin.collatz_density
+#print axioms Bounds.Basin.dyadic_rate
+#print axioms Bounds.Basin.mixed
+#print axioms Bounds.Basin.decoupled
+#print axioms Bounds.Basin.parity_independent

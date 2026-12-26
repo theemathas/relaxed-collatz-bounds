@@ -1,4 +1,11 @@
 import Bounds.Descent
+import Bounds.HorizonLaw
+import Bounds.WidePower
+import Bounds.BasinIndependent
+import Bounds.EntropyRoute
+import Bounds.EntropyBias
+import Bounds.LadderCap
+import Bounds.EntropyLog
 import Bounds.ProgressOrdinary
 import Bounds.OrdinaryMoments
 import Bounds.OrdinaryPower
