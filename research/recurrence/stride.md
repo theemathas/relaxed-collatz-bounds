@@ -170,17 +170,91 @@ $R$, and for fixed $j$ use the distinct translates. This proves
 the spacing, with coefficient bound
 $h B+4\le2^{\lfloor G/8\rfloor}$.
 
+## Strengthening to a linear window
+
+[Bounds.Ratio.short_gap and short_spread](../../Bounds/LadderRatioShort.lean)
+give the same conclusions for
+$
+N=30000000D,\qquad
+G\ge 10^{16}D(1+\lfloor\log_2 D\rfloor),
+$
+retaining $10^{10}\le D$ and $G\le L\le GD$.
+This dependence on $D$ in the window length is optimal up to constants
+when $L$ is comparable to $GD$. Indeed $N$ digits of magnitude at most
+$2^G$ allow at most $2^{(G+2)N}$ choices, and at least $2^L$ are required.
+There are three changes to the argument.
+
+1. **Unequal degrees and heights.**
+   For integral $p,q$ with degrees $m,n\le d$, coefficient bounds
+   $2^h,2^k$, and evaluated at $|x|\le4$, use the
+   [product of column sums](../../Bounds/LadderRatioWeightedDet.lean)
+   to bound the absolute determinant. If both absolute values are
+   $<2^{-(2d+E)}$, rescaling the evaluation row by $2^E$
+   makes its entries at most 1 in absolute value. The Sylvester
+   columns then have absolute sums at most $2^{k+n+1}$ and
+   $2^{h+m+1}$ respectively. Thus noncoprimality follows when
+   $E>(k+n+1)m+(h+m+1)n$. Take global caps $F\ge d$ on height
+   in bits and degree respectively. Require of each candidate
+   irreducible of degree $m>0$, height in bits $h\le F$ only that
+   $|p(r)|<2^{-20(Fm+dh)}$. For consecutive candidates the
+   dilations raise the heights by at most $2m$ and $2n$.
+   Both accuracy exponents exceed
+   $2d+(k+3n+1)m+(h+3m+1)n$ by at least one, since each
+   cross term is controlled by the cost of either polynomial.
+   Hence [the stride argument](../../Bounds/LadderRatioWeighted.lean)
+   still applies.
+
+2. **Weighted factor extraction.** Let $\mathcal M(g)$ be Mahler
+   measure. The [score](../../Bounds/LadderRatioWeightedFactor.lean)
+   $
+     2^{20(F+2d)\deg g}\mathcal M(g)^{20d}|g(r)|
+   $
+   is multiplicative on nonzero integral polynomials, and at least
+   one on nonzero constants. If this score is less than one, an
+   irreducible factor $p$ of positive degree $m$ also scores less
+   than one. Its height in bits can be taken to be
+   $h=m+\lceil\log_2\mathcal M(p)\rceil$. The score dominates
+   $2^{20(Fm+dh)}|p(r)|$, including the rounding cost.
+   So the new exclusion test applies whenever
+   $\deg g\le d,\ \mathcal M(g)\le2^{F-d}$.
+
+3. **Budget adapted to the multiplier.**
+   Put $e=\lfloor G/10^8\rfloor$, $d=5000D$, $F=500e$,
+   $K=10000000D$, $P=250000e$ and $U=\lfloor\log_2D\rfloor+26$.
+   For each $T$ take
+   $
+     a=\lfloor\log_2 T\rfloor,\quad A=\max(N,\min(L,a+1)),\quad
+     R=1+\lfloor 10A/P\rfloor,\quad Q=1+\lfloor 10A/K\rfloor .
+   $
+   Since $T\le2^{2A}$ the two pigeonhole arguments work with scale
+   $A$ and budgets $(R,P)$ and $(K,Q)$. For their common divisor
+   $g$ we have $\deg g\le R\le d$ and
+   $\mathcal M(g)\le (K+1)2^Q\le2^{U+Q}\le2^{F-d}$.
+   The estimate on $2^HT|g(r)|$ above, now using $T\ge 2^a$,
+   gives [score less than one](../../Bounds/LadderRatioWeightedSample.lean)
+   because
+   $
+      20(F+2d)R+20d(U+Q)+2K+Q+N<H+a .
+   $
+   The constants are intentionally generous. For example $Q\le120e$
+   and $20(5000D)U\le e$. Using $PR\le10A+P$ and $QK\le10A+K$
+   leaves slack in both the $H$ and $a$ terms. Only $R,Q$
+   and the local scale $A$ adapt to the multiplier. The exclusion
+   test, hence the stride, works for all $T$ at once.
+
 ## Reproduction
 
 After the [Lean setup](../../LEAN.md), run
-`lake build Bounds.LadderRatioStride`.
+`lake build Bounds.LadderRatioShort`.
 Import that module and run
 
 ```lean
 #print axioms Bounds.Ratio.stride_gap
 #print axioms Bounds.Ratio.stride_spread
+#print axioms Bounds.Ratio.short_gap
+#print axioms Bounds.Ratio.short_spread
 ```
 
-Both give only `propext`, `Classical.choice` and `Quot.sound`.
-Neither requires a Collatz theorem, an admitted lemma, native evaluation
+All four give only `propext`, `Classical.choice` and `Quot.sound`.
+None requires a Collatz theorem, an admitted lemma, native evaluation
 or external computational certificates.
