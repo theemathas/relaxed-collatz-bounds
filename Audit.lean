@@ -69,6 +69,16 @@ run_cmd do
       (``Bounds.Trade.simultaneous,true),
       (``Bounds.Trade.exact_above,true),
       (``Bounds.Trade.pareto,true),
+      (``Bounds.Ladder.no_grid,false),
+      (``Bounds.ladderMoment,false),
+      (``Bounds.momentArithmetic,false),
+      (``Bounds.Moment.choose,false),
+      (``Bounds.Moment.transfer,false),
+      (``Bounds.Signed.Blocks.transfer,false),
+      (``Bounds.Signed.saving,true),
+      (``Bounds.Signed.moment,true),
+      (``Bounds.tau_moment,true),
+      (``Bounds.all_pairs_moment,true),
       (``Bounds.Compression.eliminate,false), (``Bounds.Compression.modular_count,false),
       (``Bounds.Compression.few_scales,false), (``Bounds.sparseBlocks,true),
       (``Bounds.runs_of_sparse,false), (``Bounds.subquadratic_of_sparse,true), (``Bounds.tau_subquadratic,true),
@@ -225,3 +235,30 @@ example : ∀ d : ℕ, ∃ N : ℕ, ∀ x : ℕ, N ≤ x →
 #print axioms Bounds.Trade.simultaneous
 #print axioms Bounds.Trade.exact_above
 #print axioms Bounds.Trade.pareto
+
+-- Stronger logarithmic saving in the size parameter.
+#print Bounds.Signed.Counted
+#check Bounds.Signed.saving
+#check Bounds.Signed.moment
+#check Bounds.ladderMoment
+#check Bounds.tau_moment
+#check Bounds.all_pairs_moment
+
+example : ∃ C : ℕ, ∀ L x y, 0 < x → y%3 ≠ 0 →
+    Nat.log 2 x ≤ L → Nat.log 2 y ≤ L →
+    ∃ t, Steps t x y ∧ Nat.log 2 L*t ≤ C * (Nat.log 2 (Nat.log 2 L)+1) * L^2 := by
+  obtain ⟨C,h⟩ := all_pairs_moment
+  refine ⟨C,?_⟩
+  intro L x y hx hy h₁ h₂
+  obtain ⟨a,b,p,hp⟩ := h L x y hx hy h₁ h₂
+  exact ⟨_,runs_steps p hx,hp⟩
+#print axioms Bounds.Ladder.no_grid
+#print axioms Bounds.ladderMoment
+#print axioms Bounds.momentArithmetic
+#print axioms Bounds.Moment.choose
+#print axioms Bounds.Moment.transfer
+#print axioms Bounds.Signed.Blocks.transfer
+#print axioms Bounds.Signed.saving
+#print axioms Bounds.Signed.moment
+#print axioms Bounds.tau_moment
+#print axioms Bounds.all_pairs_moment
