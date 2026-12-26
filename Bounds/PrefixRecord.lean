@@ -37,15 +37,14 @@ private lemma attach (q : Trace x a b y e) (m : Mark y i j z f)
     rw [Nat.succ_add,slope_down,slope_down] at g
     linarith only [g]
 
-private lemma cross (g : Growth d E r) (q : Trace x a M y e) (he : e ≤ E)
-    (hx : x ≡ d [MOD 2^M]) (hy : 0 < x) (hbar : 2 ≤ barrier d M r * x)
+lemma cross_any (hs : 0 < s) (q : Trace x a M y e)
+    (guard : ∀ {a' b' y' e'}, Trace x a' b' y' e' → b' ≤ M → e' ≤ e →
+      s ≤ slope a' b') (hy : 0 < x) (hbar : 2 ≤ s * x)
     (w : Trace y i j 1 f) :
     ∃ u v z g₁ k l g₂, Mark x (a+u) (M+v) z (e+g₁) ∧
-      Trace z k l 1 g₂ ∧ i=u+k ∧ j=v+l ∧ barrier d M r < 4*slope (a+u) (M+v) := by
-  let s := barrier d M r
-  have hs : 0 < s := exp_pos _
+      Trace z k l 1 g₂ ∧ i=u+k ∧ j=v+l ∧ s < 4*slope (a+u) (M+v) := by
   have ha := slope_pos a M
-  have hh := g.guard q hx le_rfl he
+  have hh := guard q le_rfl le_rfl
   have hw := (q.append w).lower
   rw [Nat.cast_one,slope_add] at hw
   have h₁ : slope i j ≤ (s/2)/slope a M := by
@@ -62,7 +61,7 @@ private lemma cross (g : Growth d E r) (q : Trace x a M y e) (he : e ≤ E)
   refine ⟨k,l,z,g₁,m,n,g₂,attach q m₁ ?_,t₁,hk,hl,?_⟩
   · intro a' b' y' e' q' hb he'
     rw [slope_add]
-    have h₃ := g.guard q' hx hb (he'.trans he)
+    have h₃ := guard q' hb he'
     change s ≤ _ at h₃
     linarith only [hhi,h₃,hs]
   · rw [slope_add]
@@ -81,7 +80,8 @@ theorem force (g : Growth d E r) (q : Trace (input 0 M d y) a M z e) (he : e ≤
   have hd := g.pos
   have hx : 0 < x := by unfold x input; positivity
   have hmod : x ≡ d [MOD 2^M] := by simp [x,input,Nat.ModEq]
-  obtain ⟨u,v,z',g₁,k,l,g₂,m,q',hu,hv,hh'⟩ := cross g q he hmod hx hbar w
+  obtain ⟨u,v,z',g₁,k,l,g₂,m,q',hu,hv,hh'⟩ := cross_any (exp_pos _) q
+    (fun q' hb he' => g.guard q' hmod hb (he'.trans he)) hx hbar w
   have hg : ¬ Hit (Price.Cut t p h) (k+l) (2^h) z' := by
     rintro ⟨u',v',w',g',m',hk,h₁,h₂⟩
     exact good ⟨_,_,_,_,m.append m',by omega,by omega,h₁,h₂⟩
