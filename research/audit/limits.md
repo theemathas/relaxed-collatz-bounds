@@ -80,6 +80,58 @@ axioms. It shifts $(d,s)$ to $(d+1,s+1)$ with
 $s\,p_d(s)=2d\,p_{d+1}(s+1)$ and sandwiches the shifted good set
 between two clock windows.
 
+## Gaussian policy times at the individual input scale
+
+Use [Plan.clock](../../Bounds/LadderPolicy.lean), the earliest $t$
+minimizing $t+R\lfloor\log_2(T^t x)\rfloor^2$. The total
+[Plan.duration](../../Bounds/LadderPolicyPath.lean) adds a shortest
+relaxed suffix from that stopping state. The policy may inspect the
+future ordinary orbit to choose the stop. This criterion is finite
+since $t$ alone exceeds the cost at zero for large $t$.
+
+[Normal.policy_cdf](../../Bounds/EntropyIndividual.lean) proves for
+one common positive integer $R$, both of these times $f$, and every
+$t\in\mathbb R$,
+$
+\lim_{N\to\infty}\frac1N
+\#\{1\le x\le N:f(x)\le B\log x + t\sqrt{\log x}\}
+=\mathbb P[Z\le t],\qquad
+Z\sim\mathcal N\left(0,\frac{2(\log 6)^2}{(\log(4/3))^3}\right).
+$
+Here $B=3/\log(4/3)$ as above. The policy simultaneously enjoys
+bounded mean suffix cost and both means $B\log N+O(1)$, with the
+mean bounds stated on $0\le x<N$. This result concerns the selected
+policy. Purely ordinary time to 1 and the globally optimal relaxed
+time are different quantities.
+
+- [Normal.gaussian](../../Bounds/LadderNormalGaussian.lean) supplies
+  the characteristic function limits on $0\le x<N$ with center and
+  scale evaluated at $N$. The local geometric transform estimate
+  [Resample.geometric_fourier](../../Bounds/EntropyGeometric.lean)
+  uses the exact factor $\gamma=1/(z(2-z))$, $z=e^{it}$. The identity
+  $\gamma-1=(z-1)^2\gamma$ controls the cubic error from one factor.
+  A Pascal recurrence controls the error from truncation.
+- [Levy.weak](../../Bounds/EntropyLevy.lean) derives weak convergence
+  of probability measures on the real line from pointwise convergence
+  to a limiting characteristic function continuous at zero. An integral estimate gives tight
+  tails, Prokhorov compactness gives cluster points, and uniqueness
+  follows from the characteristic functions. The
+  [empirical measure](../../Bounds/EntropySample.lean) and
+  [ArrayCLT](../../Bounds/EntropyCDF.lean) make this usable for
+  arbitrary triangular arrays and Gaussian continuity sets.
+- [Normal.CLT.individual](../../Bounds/EntropyIndividual.lean) shifts
+  the sampled range to positive inputs at cost $2/N$ in characteristic
+  functions. For each fixed $t$ translate each normalized observation
+  by
+  $[B(\log N-\log x)+t(\sqrt{\log N}-\sqrt{\log x})]/\sqrt{\log N}$.
+  The average absolute translation tends to zero since
+  $\sum_{x=1}^N(\log N-\log x)\le N$. Its CDF at $t$ is the expression
+  above. No division by $\sqrt{\log 1}$ is needed.
+
+The transforms, weak convergence and individual-scale transfer use only
+the three standard axioms. The full policy result also uses the native
+dependencies of the quadratic terminal bound.
+
 ## Earlier ordinary results
 
 These comparisons use papers and public theorem descriptions. We did
