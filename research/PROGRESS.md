@@ -128,3 +128,12 @@ Lean theorems toward the second session's results.
   length 31 word certificate for the explicit lower coefficient
   4.425. Extended the lower-deviation theorem to priced exceptions.
   Developed a dual rank test from simultaneous near-integer multiples.
+* 07:28–07:46. Proved density limits for fixed penalties and hard
+  caps, a one-exception improvement and a converse via simultaneous
+  ordinary trajectories. Combined them into the two-sided square-root
+  theorem. Also proved deletion and compression lemmas for sparse jumps.
+* 07:46–08:00. Audited the square-root law. Completed sound and complete
+  weighted enclosure tests. Tried using high powers with prescribed
+  coefficient holes and controlling clustered roots. Lean checked
+  separate Wronskian and resultant lemmas. The parameter loss remains
+  too large for a uniform improvement.
