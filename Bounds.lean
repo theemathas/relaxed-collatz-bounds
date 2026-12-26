@@ -1,4 +1,12 @@
 import Bounds.Descent
+import Bounds.BasinBiasMoments
+import Bounds.BasinPressureConditional
+import Bounds.BasinPressureUniform
+import Bounds.BasinPressureWitness
+import Bounds.HorizonShape
+import Bounds.HorizonSpectrum
+import Bounds.LadderTagStop
+import Bounds.LadderTallyGaussian
 import Bounds.HorizonLaw
 import Bounds.WidePower
 import Bounds.BasinIndependent

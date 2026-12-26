@@ -39,7 +39,7 @@ example : ∃ C : ℕ, ∀ x : ℕ, 2 ≤ x →
 -- Reject any proof dependency beyond the standard logical axioms and
 -- Lean's native evaluation. A false flag excludes native trust.
 run_cmd do
-  for (name, allowNative) in [
+  let checks := [
       (``Bounds.Density.ordinary_of_quadratic,false), (``Bounds.Density.ordinary_finish,true),
       (``Bounds.Density.ordinary_prefix,true), (``Bounds.Density.tau_density,true),
       (``Bounds.ladder,false),
@@ -236,6 +236,53 @@ run_cmd do
       (``Bounds.Basin.mixed,false),
       (``Bounds.Basin.decoupled,false),
       (``Bounds.Basin.parity_independent,false),
+      (``Bounds.Rejoin.count_dvd,false),
+      (``Bounds.Rejoin.averaged,true),
+      (``Bounds.Rejoin.bias,true),
+      (``Bounds.Rejoin.rate,true),
+      (``Bounds.Rejoin.polynomial,true),
+      (``Bounds.BasinMean.rate_of_averaged,false),
+      (``Bounds.BasinMean.restart_rate,true),
+      (``Bounds.BasinMean.prefix_rate,true),
+      (``Bounds.BasinMean.tau_rate,true),
+      (``Bounds.BasinMean.tau_expectation,true),
+      (``Bounds.BasinMean.tau_moments,true),
+      (``Bounds.BasinMean.tau_exponential,true),
+      (``Bounds.BasinMean.ratio_moments,true),
+      (``Bounds.BasinMean.laplace,true),
+      (``Bounds.BasinMean.cdf_limit,true),
+      (``Bounds.BasinMean.moderate,true),
+      (``Bounds.BasinMean.pressure_growth,true),
+      (``Bounds.BasinMean.certificates,true),
+      (``Bounds.BasinMean.negative_iff,true),
+      (``Bounds.BasinMean.restart_compare,true),
+      (``Bounds.BasinMean.bounded_restart_pressure,true),
+      (``Bounds.BasinMean.bounded_pressure,true),
+      (``Bounds.BasinMean.integer_rate,true),
+      (``Bounds.Steer.track,true),
+      (``Bounds.Steer.infinite,true),
+      (``Bounds.Steer.envelope,true),
+      (``Bounds.Steer.spectrum,true),
+      (``Bounds.Plan.precise,false),
+      (``Bounds.Plan.mean,true),
+      (``Bounds.Normal.CLT.individual,false),
+      (``Bounds.Normal.score_clt,false),
+      (``Bounds.Normal.gaussian,true),
+      (``Bounds.Normal.policy_cdf,true),
+      (``Bounds.Track.first_passage,false),
+      (``Bounds.Track.simultaneous,false),
+      (``Bounds.Track.selectable,false),
+      (``Bounds.Tag.widen,false),
+      (``Bounds.Tag.independent,false),
+      (``Bounds.Track.independence,false),
+      (``Bounds.Track.stop,false),
+      (``Bounds.Track.ordinary,false),
+      (``Bounds.Tally.joint,true),
+      (``Bounds.Tally.Joint.cdf,true),
+      (``Bounds.BasinMean.sharp_cdf,true),
+      (``Bounds.BasinMean.conditional_cdf,true),
+      (``Bounds.BasinMean.right_slope,true),
+      (``Bounds.BasinMean.low_extensions,false),
       (``Bounds.Compression.eliminate,false), (``Bounds.Compression.modular_count,false),
       (``Bounds.Compression.few_scales,false), (``Bounds.sparseBlocks,true),
       (``Bounds.runs_of_sparse,false), (``Bounds.subquadratic_of_sparse,true), (``Bounds.tau_subquadratic,true),
@@ -254,13 +301,24 @@ run_cmd do
       (``Bounds.Inverse.rep,true), (``Bounds.Inverse.quadratic,true),
       (``Bounds.Signed.translate,false), (``Bounds.Signed.denseClasses,false),
       (``Bounds.Signed.criterion,true), (``Bounds.Signed.reach_iff,true),
-      (``Bounds.all_pairs_quadratic,true), (``Bounds.tau_quadratic,true)] do
-    let axioms ← Lean.collectAxioms name
-    let unexpected := axioms.filter fun a =>
-      !([``propext,``Classical.choice,``Quot.sound].contains a) &&
-      !(allowNative && [`Lean.ofReduceBool,`Lean.trustCompiler].contains a)
-    unless unexpected.isEmpty do
-      throwError "{name} has additional assumptions {unexpected.toList}"
+      (``Bounds.all_pairs_quadratic,true), (``Bounds.tau_quadratic,true)]
+  -- Traverse the union of dependencies once within each trust level.
+  -- Every root in a group has the same permitted axioms. Keep the
+  -- individual #print axioms reports for inspecting specific proofs.
+  let env ← Lean.getEnv
+  for allowNative in [false, true] do
+    let mut state : Lean.CollectAxioms.State := {}
+    for (name, flag) in checks do
+      if flag == allowNative then
+        unless (env.checked.get.find? name).isSome do
+          throwError "missing declaration {name}"
+        let (_, nextState) := ((Lean.CollectAxioms.collect name).run env).run state
+        state := nextState
+        let unexpected := state.axioms.filter fun a =>
+          !([``propext,``Classical.choice,``Quot.sound].contains a) &&
+          !(allowNative && [`Lean.ofReduceBool,`Lean.trustCompiler].contains a)
+        unless unexpected.isEmpty do
+          throwError "{name} has additional assumptions {unexpected.toList}"
 
 #print Bounds.Uniform
 #print Bounds.Exponential
@@ -646,3 +704,61 @@ example : ∃ C : ℕ, ∀ L x y, 0 < x → y%3 ≠ 0 →
 #print axioms Bounds.Basin.mixed
 #print axioms Bounds.Basin.decoupled
 #print axioms Bounds.Basin.parity_independent
+
+#print Bounds.BasinMean.Averaged
+#print Bounds.BasinMean.inc
+#print Bounds.BasinMean.pressure
+#print Bounds.BasinMean.envelope
+#print Bounds.Steer.Word
+#print Bounds.Steer.cost
+#print Bounds.Steer.Profile
+#print Bounds.Steer.prediction
+#print Bounds.Basin.ReachesOne
+#print Bounds.Tally.Joint
+#print axioms Bounds.Rejoin.count_dvd
+#print axioms Bounds.Rejoin.averaged
+#print axioms Bounds.Rejoin.bias
+#print axioms Bounds.Rejoin.rate
+#print axioms Bounds.Rejoin.polynomial
+#print axioms Bounds.BasinMean.rate_of_averaged
+#print axioms Bounds.BasinMean.restart_rate
+#print axioms Bounds.BasinMean.prefix_rate
+#print axioms Bounds.BasinMean.tau_rate
+#print axioms Bounds.BasinMean.tau_expectation
+#print axioms Bounds.BasinMean.tau_moments
+#print axioms Bounds.BasinMean.tau_exponential
+#print axioms Bounds.BasinMean.ratio_moments
+#print axioms Bounds.BasinMean.laplace
+#print axioms Bounds.BasinMean.cdf_limit
+#print axioms Bounds.BasinMean.moderate
+#print axioms Bounds.BasinMean.pressure_growth
+#print axioms Bounds.BasinMean.certificates
+#print axioms Bounds.BasinMean.negative_iff
+#print axioms Bounds.BasinMean.restart_compare
+#print axioms Bounds.BasinMean.bounded_restart_pressure
+#print axioms Bounds.BasinMean.bounded_pressure
+#print axioms Bounds.BasinMean.integer_rate
+#print axioms Bounds.Steer.track
+#print axioms Bounds.Steer.infinite
+#print axioms Bounds.Steer.envelope
+#print axioms Bounds.Steer.spectrum
+#print axioms Bounds.Plan.precise
+#print axioms Bounds.Plan.mean
+#print axioms Bounds.Normal.CLT.individual
+#print axioms Bounds.Normal.score_clt
+#print axioms Bounds.Normal.gaussian
+#print axioms Bounds.Normal.policy_cdf
+#print axioms Bounds.Track.first_passage
+#print axioms Bounds.Track.simultaneous
+#print axioms Bounds.Track.selectable
+#print axioms Bounds.Tag.widen
+#print axioms Bounds.Tag.independent
+#print axioms Bounds.Track.independence
+#print axioms Bounds.Track.stop
+#print axioms Bounds.Track.ordinary
+#print axioms Bounds.Tally.joint
+#print axioms Bounds.Tally.Joint.cdf
+#print axioms Bounds.BasinMean.sharp_cdf
+#print axioms Bounds.BasinMean.conditional_cdf
+#print axioms Bounds.BasinMean.right_slope
+#print axioms Bounds.BasinMean.low_extensions
