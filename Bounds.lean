@@ -3,6 +3,9 @@ import Bounds.Length
 import Bounds.Loops
 import Bounds.LocalVerified
 import Bounds.ReplaceVerified
+import Bounds.Exponential
+import Bounds.Lower
+import Bounds.Safety
 
 /-! Quantitative relaxed Collatz bounds. The finite local, loop and
 replacement certificates have been checked in the corresponding modules. -/

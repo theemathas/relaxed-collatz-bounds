@@ -92,3 +92,31 @@ dependencies. It rejects additional axioms. The final declarations use
 `propext`, `Classical.choice`, `Quot.sound`, `Lean.ofReduceBool` and
 `Lean.trustCompiler`. The descent proof abstracted over three path rules,
 `descent_of_rules`, uses only the first three.
+
+## Lower bound and structural equivalences
+
+[Lower](Bounds/Lower.lean) proves `Bounds.Auxiliary.forced_lt` for every
+odd $X>1$ and all counts $a,b$ with `Runs X a b 1`. The sum in Section 8 is
+strictly below $b$. At checkpoints of the recurrence the proof maintains
+$3^u(X-1)<x\le3^u X$ for the actual value $x$ and a natural $u$. The
+illustrative computation in the audit yields 51 for $X=2^{20}-1$.
+
+[Growth](Bounds/Growth.lean) defines $G(x,q)$ and $m(q)$ as in
+[safety.md](research/recurrence/safety.md), proving attainment of both
+extrema. [Safety](Bounds/Safety.lean) proves the exact test identity
+`Bounds.safe_iff`. Its predicate `Safe` truncates nonpositive numerators
+to zero, which always gives false. These results and `forced_lt` have no
+native evaluation dependencies.
+
+[Exponential](Bounds/Exponential.lean) proves `Bounds.uniform_iff_growth`,
+equating the uniform logarithmic bound to the existence of integers
+$k>0,q_0\ge0$ with $m(q)\ge3^q 2^{\lfloor q/k\rfloor}$ for all $q\ge q_0$.
+The reverse implication uses a short argument independent of the offset
+theorem. At $G(x,q)\ge2\cdot3^qx$, take a prefix of largest ratio $M$.
+Every U contributes at most $M/3$ to the normalized offset, so $x\le qM/3$
+and the prefix ends below or at $2q/3$. This prefix costs at most
+$3q+\lfloor\log_2 x\rfloor$ since $G(x,q)\le4^qx$. Choose $q$ of order
+$\log x$ using the growth hypothesis, then induct on $x$ as the new bit
+length is at most half the original one above a fixed threshold. The
+equivalence uses upstream reachability for small inputs. No new finite
+checks are needed and neither side is asserted on its own.

@@ -52,3 +52,16 @@ run_cmd do
       !(allowNative && [`Lean.ofReduceBool,`Lean.trustCompiler].contains a)
     unless unexpected.isEmpty do
       throwError "{name} has additional assumptions {unexpected.toList}"
+
+#print Bounds.Uniform
+#print Bounds.Exponential
+#check Bounds.uniform_iff_growth
+#check Bounds.safe_iff
+#check Bounds.Auxiliary.forced_lt
+#print axioms Bounds.uniform_iff_growth
+#print axioms Bounds.descent_of_growth
+#print axioms Bounds.safe_iff
+#print axioms Bounds.Auxiliary.forced_lt
+
+-- An illustrative computation, outside the proofs.
+#eval Bounds.Auxiliary.forced (2^20-1)
