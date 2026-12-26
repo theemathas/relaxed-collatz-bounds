@@ -283,6 +283,14 @@ run_cmd do
       (``Bounds.BasinMean.conditional_cdf,true),
       (``Bounds.BasinMean.right_slope,true),
       (``Bounds.BasinMean.low_extensions,false),
+      (``Bounds.Tube.concatenate,false),
+      (``Bounds.BasinMean.profile_avg,false),
+      (``Bounds.BasinMean.band,true),
+      (``Bounds.BasinMean.uniform_band,true),
+      (``Bounds.BasinMean.tube_upper,true),
+      (``Bounds.BasinMean.corrective,true),
+      (``Bounds.Tube.straight,true),
+      (``Bounds.Tube.curved,true),
       (``Bounds.Compression.eliminate,false), (``Bounds.Compression.modular_count,false),
       (``Bounds.Compression.few_scales,false), (``Bounds.sparseBlocks,true),
       (``Bounds.runs_of_sparse,false), (``Bounds.subquadratic_of_sparse,true), (``Bounds.tau_subquadratic,true),
@@ -762,3 +770,16 @@ example : ∃ C : ℕ, ∀ L x y, 0 < x → y%3 ≠ 0 →
 #print axioms Bounds.BasinMean.conditional_cdf
 #print axioms Bounds.BasinMean.right_slope
 #print axioms Bounds.BasinMean.low_extensions
+
+#print Bounds.Tube.massAt
+#print Bounds.BasinMean.count
+#check Bounds.Tube.straight
+#check Bounds.Tube.curved
+#print axioms Bounds.Tube.concatenate
+#print axioms Bounds.BasinMean.profile_avg
+#print axioms Bounds.BasinMean.band
+#print axioms Bounds.BasinMean.uniform_band
+#print axioms Bounds.BasinMean.tube_upper
+#print axioms Bounds.BasinMean.corrective
+#print axioms Bounds.Tube.straight
+#print axioms Bounds.Tube.curved
