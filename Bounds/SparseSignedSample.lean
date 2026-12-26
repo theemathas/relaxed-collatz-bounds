@@ -24,8 +24,12 @@ private theorem fit (h : L ≤ J+Nat.log 2 u)
   rw [Nat.mul_assoc,Nat.mul_succ (J+1)]
   exact Nat.mul_le_mul_left J (by rw [Nat.succ_mul]; omega)
 
-theorem sample_step (prog : Blocks c rev R) (hR : 0 < R)
-    (hs : 0 < s) (hm : 0 < m) (est : SampleEstimate s m D) (hx : 0 < x)
+/-- Only need the estimate at a source within R*m bits of this endpoint. -/
+theorem local_step (prog : Blocks c rev R) (hR : 0 < R)
+    (hs : 0 < s) (hm : 0 < m) (hx : 0 < x)
+    (est : ∀ {L u v a b : ℕ}, m ≤ L → L ≤ Nat.log 2 x → Nat.log 2 x ≤ R*m+L →
+      R*m ≤ 2^(L/s) → 2^(2*(R*m)) ≤ 2^(L/s) → 2^L ≤ u → u ≤ 2^(L+1) →
+      SparseEq (R*m) (2^(2*(R*m))) L u v a b → s*b ≤ D*(m+R*m+1)*L)
     (h : floorSize s m (3*R) ≤ Nat.log 2 x) :
     s*prog.price x ≤ 2*(Nat.log 2 x)^2 ∨
     ∃ y, 0 < y ∧ m + Nat.log 2 y ≤ Nat.log 2 x ∧
@@ -62,7 +66,7 @@ theorem sample_step (prog : Blocks c rev R) (hR : 0 < R)
     have h' := room.trans (Nat.div_le_self _ s)
     omega
   have hj' := (show J ≤ 2*J by omega).trans (Nat.lt_two_pow_self.le.trans hpow)
-  have hb := est hmU hj' hpow (Nat.pow_log_le_self _ hu.ne')
+  have hb := est hmU hU low hj' hpow (Nat.pow_log_le_self _ hu.ne')
     (Nat.lt_pow_succ_log_self (by decide) u).le (fit low e)
   refine .inr ⟨y,hy.pos,hd,?_⟩
   apply (Nat.mul_le_mul_left s (prog.extend hy p)).trans
@@ -78,6 +82,16 @@ theorem sample_step (prog : Blocks c rev R) (hR : 0 < R)
   rw [Nat.mul_add,Nat.succ_mul]
   simp only [L,J] at h1 h3' ⊢
   omega
+
+theorem sample_step (prog : Blocks c rev R) (hR : 0 < R)
+    (hs : 0 < s) (hm : 0 < m) (est : SampleEstimate s m D) (hx : 0 < x)
+    (h : floorSize s m (3*R) ≤ Nat.log 2 x) :
+    s*prog.price x ≤ 2*(Nat.log 2 x)^2 ∨
+    ∃ y, 0 < y ∧ m + Nat.log 2 y ≤ Nat.log 2 x ∧
+      s*prog.price x ≤ (4*D*(R+1)+1)*(m*Nat.log 2 x) + s*prog.price y := by
+  apply prog.local_step hR hs hm hx _ h
+  intro L u v a b hmL _ _ hJ hK hu hu' eq
+  exact est hmL hJ hK hu hu' eq
 
 theorem transfer {S U : ℕ} (prog : Blocks c rev R) (hR : 0 < R)
     (arith : ∀ s, S ≤ s → SampleEstimate s (2^(U*s^2)) D) :
