@@ -17,15 +17,17 @@ private lemma zero_of_small {x : ℚ} (hz : ∃ z : ℤ, x = z) (hx : |x| < 1) :
   rw [abs_lt] at h
   rw [show z = 0 by omega, Int.cast_zero]
 
-private lemma close_small {b : Fin d → ℕ → ℚ} (hb : ∀ i, Close U W D (b i))
-    {c : Fin d → ℤ} (hc : ∀ i, (c i).natAbs ≤ A) :
+lemma close_small {b : Fin d → ℕ → ℚ} (hb : ∀ i, Close U W D (b i))
+    {c : Fin d → ℤ} (hc : ∀ i, (c i).natAbs ≤ A)
+    (t : Fin d → ℚ) (ht : ∀ i, 0 ≤ t i) (ht' : ∀ i, t i ≤ 1)
+    (he : ∀ i j, j ∈ U → D * |t i * W j - b i j| ≤ (U.card:ℚ)+2) :
     let v := ∑ i, (c i:ℚ) • b i
+    let u := ∑ i, (c i:ℚ) * t i
     (∀ j, j ∉ U → v j = 0) ∧ (∀ j ∈ U, ∃ z : ℤ, v j = z) ∧
-      ∃ t : ℚ, |t| ≤ d * (A:ℚ) ∧
-        ∀ j ∈ U, D * |t * W j - v j| ≤ d * (A:ℚ) * (U.card+2) := by
-  choose t ht ht' he using fun i => (hb i).2.2
+      |u| ≤ d * (A:ℚ) ∧
+        ∀ j ∈ U, D * |u * W j - v j| ≤ d * (A:ℚ) * (U.card+2) := by
   dsimp only
-  refine ⟨?_, ?_, ∑ i, (c i:ℚ) * t i, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
   · intro j hj
     simp [sum_apply, fun i => (hb i).1 j hj]
   · intro j hj
@@ -56,7 +58,7 @@ private lemma close_small {b : Fin d → ℕ → ℚ} (hb : ∀ i, Close U W D (
 /-- A signed vector near a common multiple of the sample is determined
 by a single anchor if it vanishes there and the relative precision is
 sufficient across all coordinates. -/
-private lemma from_anchor {v : ℕ → ℚ} {t : ℚ} {i : ℕ}
+lemma from_anchor {v : ℕ → ℚ} {t : ℚ} {i : ℕ}
     (hout : ∀ j, j ∉ U → v j = 0) (hint : ∀ j ∈ U, ∃ z : ℤ, v j = z)
     (he : ∀ j ∈ U, D * |t * W j - v j| ≤ d * (A:ℚ) * (U.card+2))
     (hi : i ∈ U) (hz : v i = 0)
@@ -166,7 +168,9 @@ private lemma short_jump_zero {b : Fin d → ℕ → ℚ} (hb : ∀ i, Close U W
     (hz : jump n a p q (∑ i, (c i:ℚ) • b i) = 0) :
     (∑ i, (c i:ℚ) • b i) = 0 := by
   let v := ∑ i, (c i:ℚ) • b i
-  obtain ⟨hout,hint,t,ht',he⟩ := close_small hb hc
+  choose T₀ ht₀ ht₁ he₀ using fun i => (hb i).2.2
+  let t := ∑ i, (c i:ℚ) * T₀ i
+  obtain ⟨hout,hint,ht',he⟩ := close_small hb hc T₀ ht₀ ht₁ he₀
   have hi := ha 0 (Nat.zero_le n)
   obtain ⟨z,hz'⟩ := hint _ hi
   obtain ⟨z',hz''⟩ := hint _ (ha _ le_rfl)

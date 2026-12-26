@@ -64,7 +64,7 @@ private lemma box_bound {α : Type} [Fintype α]
 
 variable {M : Type} [AddCommGroup M] [Module ℚ M]
 
-private lemma independent_subset {C : Set M} [FiniteDimensional ℚ (Submodule.span ℚ C)]
+lemma independent_subset {C : Set M} [FiniteDimensional ℚ (Submodule.span ℚ C)]
     (hd : finrank ℚ (Submodule.span ℚ C) = d) :
     ∃ b : Fin d → M, LinearIndependent ℚ b ∧ ∀ i, b i ∈ C := by
   obtain ⟨s,hs,he,hi⟩ := exists_linearIndependent ℚ C
@@ -80,7 +80,7 @@ private lemma independent_subset {C : Set M} [FiniteDimensional ℚ (Submodule.s
   let e := (Fintype.equivFinOfCardEq hc).symm
   exact ⟨_, hi.comp e e.injective, fun i => hs (e i).property⟩
 
-private lemma small_coord_sum {z : Fin d → ℤ} (hz : ∀ i, (z i).natAbs ≤ h)
+lemma small_coord_sum {z : Fin d → ℤ} (hz : ∀ i, (z i).natAbs ≤ h)
     (a : Fin d → Fin A) : (∑ i, (a i).val * z i).natAbs ≤ d * (A*h) := by
   have h' : |∑ i, (a i).val * z i| ≤ ∑ _i : Fin d, (↑(A*h):ℤ) := by
     apply (abs_sum_le_sum_abs _ _).trans
