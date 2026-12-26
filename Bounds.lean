@@ -1,4 +1,6 @@
 import Bounds.Descent
+import Bounds.SpeedLimit
+import Bounds.LadderRatioShort
 import Bounds.SparseRank
 import Bounds.LogBound
 import Bounds.SparseSignedExceptions

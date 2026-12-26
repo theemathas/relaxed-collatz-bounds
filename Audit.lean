@@ -98,6 +98,18 @@ run_cmd do
       (``Bounds.Entropy.compression,false),
       (``Bounds.Entropy.sampled,false),
       (``Bounds.Entropy.sparse_rank,false),
+      (``Bounds.Ratio.short_spread,false),
+      (``Bounds.Ratio.short_gap,false),
+      (``Bounds.Speed.many_rare,false),
+      (``Bounds.Speed.cheap_window,false),
+      (``Bounds.Speed.chunks,false),
+      (``Bounds.Speed.busy_rare,false),
+      (``Bounds.Speed.marks,true),
+      (``Bounds.Speed.under_bound,true),
+      (``Bounds.Speed.under_decay,true),
+      (``Bounds.Density.lower_of_speed,true),
+      (``Bounds.Density.speed_tails,true),
+      (``Bounds.Density.typical_speed,true),
       (``Bounds.Compression.eliminate,false), (``Bounds.Compression.modular_count,false),
       (``Bounds.Compression.few_scales,false), (``Bounds.sparseBlocks,true),
       (``Bounds.runs_of_sparse,false), (``Bounds.subquadratic_of_sparse,true), (``Bounds.tau_subquadratic,true),
@@ -314,3 +326,25 @@ example : ∃ C : ℕ, ∀ L x y, 0 < x → y%3 ≠ 0 →
 #print axioms Bounds.Entropy.compression
 #print axioms Bounds.Entropy.sampled
 #print axioms Bounds.Entropy.sparse_rank
+
+-- Tilted first passages and both tails of the exact typical speed.
+#print Bounds.Density.μ
+#print Bounds.Density.speed
+#print Bounds.Density.ZeroDensity
+#print Bounds.Density.Rare
+#check Bounds.Speed.under_decay
+#check Bounds.Density.speed_tails
+#check Bounds.Density.typical_speed
+#check Bounds.Ratio.short_gap
+#print axioms Bounds.Ratio.short_spread
+#print axioms Bounds.Ratio.short_gap
+#print axioms Bounds.Speed.many_rare
+#print axioms Bounds.Speed.cheap_window
+#print axioms Bounds.Speed.chunks
+#print axioms Bounds.Speed.busy_rare
+#print axioms Bounds.Speed.marks
+#print axioms Bounds.Speed.under_bound
+#print axioms Bounds.Speed.under_decay
+#print axioms Bounds.Density.lower_of_speed
+#print axioms Bounds.Density.speed_tails
+#print axioms Bounds.Density.typical_speed
