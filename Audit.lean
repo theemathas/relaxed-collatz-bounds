@@ -154,6 +154,25 @@ run_cmd do
       (``Bounds.Ratio.cluster_stride,false),
       (``Bounds.wronskian_bound,false),
       (``Bounds.product_bound,false),
+      (``Bounds.Wronskian.project,false),
+      (``Bounds.Entropy.Padic.jet_bound,false),
+      (``Bounds.Ridout.uni_card,false),
+      (``Bounds.Ridout.upper,false),
+      (``Bounds.Ridout.detect,false),
+      (``Bounds.Ridout.intervals,false),
+      (``Bounds.Ridout.separate_often,false),
+      (``Bounds.Progression.residue,false),
+      (``Bounds.Variable.lower,false),
+      (``Bounds.Variable.simultaneous,false),
+      (``Bounds.Progression.weighted_many,true),
+      (``Bounds.Progression.tau_many,true),
+      (``Bounds.Progression.weighted_worst,true),
+      (``Bounds.Progression.tau_worst,true),
+      (``Bounds.Progression.strict_numeric,true),
+      (``Bounds.Progression.tau_worst_explicit,true),
+      (``Bounds.Progression.frontier,true),
+      (``Bounds.Progression.constrained,true),
+      (``Bounds.Progression.sublinear_explicit,true),
       (``Bounds.Compression.eliminate,false), (``Bounds.Compression.modular_count,false),
       (``Bounds.Compression.few_scales,false), (``Bounds.sparseBlocks,true),
       (``Bounds.runs_of_sparse,false), (``Bounds.subquadratic_of_sparse,true), (``Bounds.tau_subquadratic,true),
@@ -448,3 +467,28 @@ example : ∃ C : ℕ, ∀ L x y, 0 < x → y%3 ≠ 0 →
 #print axioms Bounds.Ratio.cluster_stride
 #print axioms Bounds.wronskian_bound
 #print axioms Bounds.product_bound
+
+#check Bounds.Progression.frontier
+#check Bounds.Progression.tau_worst_explicit
+#check Bounds.Progression.sublinear_explicit
+#check Bounds.Ridout.intervals
+#check Bounds.Variable.simultaneous
+#print axioms Bounds.Wronskian.project
+#print axioms Bounds.Entropy.Padic.jet_bound
+#print axioms Bounds.Ridout.uni_card
+#print axioms Bounds.Ridout.upper
+#print axioms Bounds.Ridout.detect
+#print axioms Bounds.Ridout.intervals
+#print axioms Bounds.Ridout.separate_often
+#print axioms Bounds.Progression.residue
+#print axioms Bounds.Variable.lower
+#print axioms Bounds.Variable.simultaneous
+#print axioms Bounds.Progression.weighted_many
+#print axioms Bounds.Progression.tau_many
+#print axioms Bounds.Progression.weighted_worst
+#print axioms Bounds.Progression.tau_worst
+#print axioms Bounds.Progression.strict_numeric
+#print axioms Bounds.Progression.tau_worst_explicit
+#print axioms Bounds.Progression.frontier
+#print axioms Bounds.Progression.constrained
+#print axioms Bounds.Progression.sublinear_explicit
