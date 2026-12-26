@@ -292,3 +292,33 @@ This qualitative proof adds no native computation. It uses the upstream
 verified window criterion. [Signed.log_saving](Bounds/LogBound.lean) gives the
 quantitative bound for each fixed integer constant, including cases
 outside the coprimality hypothesis of the qualitative criterion.
+
+## Kernel replay
+
+After building, `lake env lean --run Replay.lean` uses the replay
+API shipped with Lean 4.28.0. [Replay.lean](Replay.lean) collects
+the stored local constants, constructs another environment from the
+external imports and 42 project modules, and sends the local declarations to
+`Environment.replay'`. The checker also verifies that the target
+environment starts with none of the selected names and ends with all
+of them. This additional check uses the same Lean kernel. It does
+not reprove the external dependencies or remove compiler trust from
+native evaluation.
+
+The driver merged 16 repeated theorem entries after checking equality.
+It excluded 29 generated `_unsafe_rec` helpers. None of the 29 is a theorem.
+This leaves
+11,206 distinct entries. Of these, 1,237 are retained in the base and
+9,969 from 616 modules are passed to replay. These counts include
+constructors and recursors, which Lean's replay checks against those
+produced by the inductive declarations.
+
+An initial attempt to replay all local modules against just the external
+imports stopped at the native decision in `Bounds.restart`. In the
+reconstructed kernel environment, the interpreter did not find
+`Bounds.restart._nativeDecide_1_1`. The standard build and axiom
+audit do not encounter this issue. The final replay imports all nine
+modules that contain native checks, including their 33 prerequisites.
+They are checked by the usual build and included in the full axiom
+audit. No replacement axioms or stand-ins for the native decisions
+are used.

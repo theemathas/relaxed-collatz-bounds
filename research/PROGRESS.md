@@ -184,3 +184,10 @@ Lean theorems toward the second session's results.
   private helpers. The first attempt at a separate kernel replay
   stopped at a native decision. Retried over the nine native
   modules and their prerequisites.
+* 11:01–11:06. The second kernel replay succeeded for 9,969
+  declarations from 616 modules over a base of 42 project modules
+  and external dependencies. Both full dependency scans covered
+  all 658 modules and produced identical output. The integrated
+  report has 293 individual axiom checks. Active mathematical
+  work ended at 10:53. The remaining time is for verification,
+  packaging, test restoration and the final report.
