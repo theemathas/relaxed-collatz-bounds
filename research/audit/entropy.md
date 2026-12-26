@@ -33,6 +33,10 @@ has lower limit at least $1/\ln(4/3)$ when $p=2$, and at least
 $1/\ln(5/2)$ when $p=3$. We have no matching leading constants
 for the upper bounds. At $t=0$ all four quantities are zero,
 although even the smaller set in the second line is uncountable.
+[The ternary refinement](entropy-refinements.md) improves the
+second lower constant to $1/\ln(3/2)$. The
+[normal input construction](normal.md) gives uncountably many
+digit-normal examples even in the zero-dimensional case.
 
 A consequence for ordinary positive integers is that for all small
 fixed $\epsilon>0$ and all sufficiently large $X$, at least
