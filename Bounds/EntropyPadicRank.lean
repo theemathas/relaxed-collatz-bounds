@@ -6,9 +6,9 @@ import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.LinearAlgebra.Dimension.Finite
 
 /-! An elementary zero estimate along a geometric progression, part I.
-In a rectangle of monomials, the Euler derivatives in the direction
-(1,k) remain independent over ℚ[X] up to the number of active columns,
-when k is at least the rectangle's width. Taking the least nonzero
+In a rectangle of monomials, the Euler derivatives in a fixed
+direction remain independent over ℚ[X] up to the number of active columns,
+when the monomial exponents in that direction are distinct. Taking the least nonzero
 X coefficient reduces the claim to univariate polynomial interpolation. -/
 
 noncomputable section
@@ -37,17 +37,19 @@ theorem exponent_inj (hk : I ≤ k) :
   have : i = i' := Fin.ext (by omega)
   rw [this]
 
+variable {n : Fin I × Fin J → ℕ}
+
 def active (c : Fin I × Fin J → ℤ) : Finset (Fin J) :=
   univ.filter fun j => ∃ i, c (i,j) ≠ 0
 
-def column (c : Fin I × Fin J → ℤ) (k : ℕ) (j : Fin J) (a r : ℕ) : ℚ[X] :=
-  ∑ i : Fin I, monomial (i.val+a) ((c (i,j):ℚ)*(exponent k (i,j):ℚ)^r)
+def column (c : Fin I × Fin J → ℤ) (n : Fin I × Fin J → ℕ) (j : Fin J) (a r : ℕ) : ℚ[X] :=
+  ∑ i : Fin I, monomial (i.val+a) ((c (i,j):ℚ)*(n (i,j):ℚ)^r)
 
-def combine (c : Fin I × Fin J → ℤ) (k : ℕ) (d : Fin N × Fin R → ℚ) (j : Fin J) : ℚ[X] :=
-  ∑ u, d u • column c k j u.1.val u.2.val
+def combine (c : Fin I × Fin J → ℤ) (n : Fin I × Fin J → ℕ) (d : Fin N × Fin R → ℚ) (j : Fin J) : ℚ[X] :=
+  ∑ u, d u • column c n j u.1.val u.2.val
 
-lemma combine_degree (d : Fin N × Fin R → ℚ) (j : Fin J) (k : ℕ) :
-    (combine c k d j).natDegree ≤ I + N - 1 := by
+lemma combine_degree (d : Fin N × Fin R → ℚ) (j : Fin J) (n : Fin I × Fin J → ℕ) :
+    (combine c n d j).natDegree ≤ I + N - 1 := by
   apply natDegree_sum_le_of_forall_le
   intro u _
   refine (natDegree_smul_le ..).trans ?_
@@ -55,8 +57,8 @@ lemma combine_degree (d : Fin N × Fin R → ℚ) (j : Fin J) (k : ℕ) :
   intro i _
   exact (natDegree_monomial_le _).trans (by omega)
 
-lemma inactive {j : Fin J} (hj : j ∉ active c) (d : Fin N × Fin R → ℚ) (k : ℕ) :
-    combine c k d j = 0 := by
+lemma inactive {j : Fin J} (hj : j ∉ active c) (d : Fin N × Fin R → ℚ) (n : Fin I × Fin J → ℕ) :
+    combine c n d j = 0 := by
   simp [active] at hj
   simp [combine,column,hj]
 
@@ -71,8 +73,8 @@ private lemma leading {j : Fin J} {i : Fin I}
     (hmin : ∀ i' : Fin I, c (i',j) ≠ 0 → i.val ≤ i'.val)
     {d : Fin N × Fin R → ℚ} {a : Fin N}
     (hfirst : ∀ u : Fin N × Fin R, d u ≠ 0 → a.val ≤ u.1.val) :
-    (combine c k d j).coeff (i.val+a.val) =
-      c (i,j) * ∑ r : Fin R, d (a,r) * (exponent k (i,j):ℚ)^r.val := by
+    (combine c n d j).coeff (i.val+a.val) =
+      c (i,j) * ∑ r : Fin R, d (a,r) * (n (i,j):ℚ)^r.val := by
   rw [combine,Fintype.sum_prod_type,finset_sum_coeff,sum_eq_single a]
   · rw [finset_sum_coeff,mul_sum]
     apply sum_congr rfl
@@ -105,8 +107,8 @@ private lemma leading {j : Fin J} {i : Fin I}
     exact hba (Fin.ext (by omega))
   · simp
 
-private lemma independent (hk : I ≤ k) (hR : R = (active c).card)
-    (d : Fin N × Fin R → ℚ) (hd : ∀ j, combine c k d j = 0) : d = 0 := by
+private lemma independent (hk : Function.Injective n) (hR : R = (active c).card)
+    (d : Fin N × Fin R → ℚ) (hd : ∀ j, combine c n d j = 0) : d = 0 := by
   by_contra hn
   obtain ⟨u,hu⟩ := Function.ne_iff.mp hn
   let s := univ.filter fun u => d u ≠ 0
@@ -116,14 +118,14 @@ private lemma independent (hk : I ≤ k) (hR : R = (active c).card)
     hmin u (mem_filter.mpr ⟨mem_univ _,hu⟩)
   let p : ℚ[X] := ∑ t : Fin R, monomial t.val (d (a,t))
   choose i hi hil using (fun j : ↥(active c) => pivot j.property)
-  let f (j : ↥(active c)) := (exponent k (i j,j.val) : ℚ)
+  let f (j : ↥(active c)) := (n (i j,j.val) : ℚ)
   have hf : Function.Injective f := by
     intro j j' h
     unfold f at h
-    have he : exponent k (i j,j.val) = exponent k (i j',j'.val) := by exact_mod_cast h
-    exact Subtype.ext (congrArg Prod.snd (exponent_inj hk he))
+    have he : n (i j,j.val) = n (i j',j'.val) := by exact_mod_cast h
+    exact Subtype.ext (congrArg Prod.snd (hk he))
   have hz (j : ↥(active c)) : p.eval (f j) = 0 := by
-    have h := leading (k:=k) (hil j) hfirst
+    have h := leading (n:=n) (hil j) hfirst
     rw [hd,coeff_zero] at h
     unfold p
     rw [eval_finset_sum]
@@ -145,20 +147,20 @@ private lemma independent (hk : I ≤ k) (hR : R = (active c).card)
 
 /-- Eliminate every other column by a combination with X degree
 below I*J and Euler derivative order below J. -/
-theorem isolate (hk : I ≤ k) (hc : c ≠ 0) :
+theorem isolate (hk : Function.Injective n) (hc : c ≠ 0) :
     ∃ (j : Fin J) (d : Fin (I*J) × Fin (active c).card → ℚ),
-      combine c k d j ≠ 0 ∧ ∀ l, l ≠ j → combine c k d l = 0 := by
+      combine c n d j ≠ 0 ∧ ∀ l, l ≠ j → combine c n d l = 0 := by
   classical
   obtain ⟨⟨i,j⟩,hij⟩ := Function.ne_iff.mp hc
   have hj : j ∈ active c := mem_filter.mpr ⟨mem_univ _,i,hij⟩
   let D := (active c).erase j
   let V (u : Fin (I*J) × Fin (active c).card) (w : ↥D × Fin (I + I*J)) :=
-    (column c k w.1.val u.1.val u.2.val).coeff w.2.val
+    (column c n w.1.val u.1.val u.2.val).coeff w.2.val
   by_contra hn
   have hV : LinearIndependent ℚ V := by
     apply Fintype.linearIndependent_iff.mpr
     intro d hd
-    have hother (l : Fin J) (hl : l ≠ j) : combine c k d l = 0 := by
+    have hother (l : Fin J) (hl : l ≠ j) : combine c n d l = 0 := by
       by_cases hl' : l ∈ active c
       · have hD : l ∈ D := mem_erase.mpr ⟨hl,hl'⟩
         ext b
@@ -167,10 +169,10 @@ theorem isolate (hk : I ≤ k) (hc : c ≠ 0) :
         · have h := congrFun hd (⟨l,hD⟩,⟨b,hb⟩)
           simpa only [V, sum_apply,Pi.smul_apply,Pi.zero_apply,combine,
             finset_sum_coeff,coeff_smul] using h
-        · exact coeff_eq_zero_of_natDegree_lt ((combine_degree d l k).trans_lt
+        · exact coeff_eq_zero_of_natDegree_lt ((combine_degree d l n).trans_lt
             (by have := i.isLt; omega))
-      · exact inactive hl' d k
-    have hchosen : combine c k d j = 0 := by
+      · exact inactive hl' d n
+    have hchosen : combine c n d j = 0 := by
       by_contra h
       exact hn ⟨j,d,h,hother⟩
     have h := independent hk rfl d (fun l => by
