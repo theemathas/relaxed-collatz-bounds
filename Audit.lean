@@ -40,6 +40,9 @@ example : ∃ C : ℕ, ∀ x : ℕ, 2 ≤ x →
 -- Lean's native evaluation. The first three checks allow no native trust.
 run_cmd do
   for (name, allowNative) in [
+      (``Bounds.Compression.eliminate,false), (``Bounds.Compression.modular_count,false),
+      (``Bounds.Compression.few_scales,false), (``Bounds.sparseBlocks,true),
+      (``Bounds.runs_of_sparse,false), (``Bounds.subquadratic_of_sparse,true), (``Bounds.tau_subquadratic,true),
       (``Bounds.exact_length,false), (``Bounds.descent_of_rules,false),
       (``Bounds.tree_sound,false), (``Bounds.local_of_check,true),
       (``Bounds.loop_of_check,true), (``Bounds.replace_of_check,true),
@@ -58,7 +61,7 @@ run_cmd do
       (``Bounds.all_pairs_quadratic,true), (``Bounds.tau_quadratic,true)] do
     let axioms ← Lean.collectAxioms name
     let unexpected := axioms.filter fun a =>
-      ![``propext,``Classical.choice,``Quot.sound].contains a &&
+      !([``propext,``Classical.choice,``Quot.sound].contains a) &&
       !(allowNative && [`Lean.ofReduceBool,`Lean.trustCompiler].contains a)
     unless unexpected.isEmpty do
       throwError "{name} has additional assumptions {unexpected.toList}"
@@ -119,3 +122,19 @@ example (c x y : ℤ) (hc : c.natAbs.Coprime 6) (hx : 0 < x) (hx' : 0 < 2*x+c)
     (hy : 0 < y) (hu : ¬3 ∣ y) :
     Bounds.Signed.Path c x y ↔ ∃ a b : ℕ, c ∣ 2^b*y - 3^a*x :=
   Bounds.Signed.reach_iff hc hx hx' hy hu
+
+-- Uniform little-oh in bit length, stated independently in single steps.
+#print axioms Bounds.Compression.eliminate
+#print axioms Bounds.Compression.modular_count
+#print axioms Bounds.Compression.few_scales
+#print axioms Bounds.sparseBlocks
+#print axioms Bounds.runs_of_sparse
+#print axioms Bounds.subquadratic_of_sparse
+#print axioms Bounds.tau_subquadratic
+#check Bounds.tau_subquadratic
+
+example : ∀ d : ℕ, ∃ N : ℕ, ∀ x : ℕ, N ≤ x →
+    ∃ t : ℕ, Steps t x 1 ∧ d*t ≤ (Nat.log 2 x)^2 := by
+  intro d
+  obtain ⟨N,h⟩ := tau_subquadratic d
+  exact ⟨N+1,fun x hx => ⟨tau x,tau_attained (by omega),h x (by omega)⟩⟩
