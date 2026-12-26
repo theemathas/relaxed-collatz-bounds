@@ -18,7 +18,7 @@ private lemma dvd_pow_iff {a : ℤ} (ha : a ≠ 0) :
   rw [← Int.natAbs_dvd_natAbs,Int.natAbs_pow]
   exact padicValNat_dvd_iff_le (p := 2) (Int.natAbs_ne_zero.mpr ha)
 
-private lemma strip {a b : ℤ} (ha : a ≠ 0) (hh : a.natAbs ≤ 2^c)
+lemma strip {a b : ℤ} (ha : a ≠ 0) (hh : a.natAbs ≤ 2^c)
     (h : (2:ℤ)^(v+c) ∣ a*b) : (2:ℤ)^v ∣ b := by
   by_cases hb : b = 0
   · simp [hb]
