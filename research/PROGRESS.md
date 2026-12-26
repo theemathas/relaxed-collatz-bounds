@@ -1,0 +1,104 @@
+# Progress log, 26 December 2026
+
+Clock times are UTC. Started at 02:21:54. Active research cutoff 05:06,
+hard deadline 05:21:54. Started on branch `work` at `694c683`.
+All work is local. Upstream remained an external dependency at
+`c647b37ea852839c70535d32f80eba1755bf1cbe`.
+
+* 02:22–02:30. Read the historical draft, upstream covering proof,
+  Lean statements and verification code. Split work between independent
+  review, Lean, recurrences and the sparse-sum argument. Auditors
+  reproduced the finite results. Compiled the first conditional Lean
+  descent theorem.
+* 02:31–02:40. Derived the uniform offset bound, a density certificate
+  with 24 bits of lookahead and matching sparse-exception lower constant,
+  and an improved dimension reduction by discarding negligible terms.
+  Compiled the full Lean quadratic proof, including the finite checks.
+* 02:41–02:52. Related the full problem to the exponential growth of
+  an extremal sequence. Checked that a sharper all-input conjecture
+  fails at 17895. Verified the witness and exclusion criterion, including
+  a separate run with a tighter cap. A weighted automaton gives a
+  typical unrestricted lower coefficient above 4.4. Explored packing
+  and high-degree determinant constructions.
+* 02:53–03:03. Proved a further improvement by making lists of possible
+  coefficients before choosing a row. The best current saving is a power
+  of the logarithm of bit length. Compiled more Lean results including
+  the extremal equivalence, forced halving count and offset estimate.
+
+* 03:04–03:15. Added a joint-clock comparison by resampling on dyadic
+  intervals, using Tao's Fourier argument. Obtained uniform bounds
+  for all fixed positive moments of the cost of the final relaxed
+  segment. Verified the additive-error formula in Lean. Derived and
+  independently checked the interpolation argument saving a square
+  root of the logarithm of bit length.
+* 03:16–03:23. Verified the stronger logarithmic saving up to a factor
+  of log log bit length via average divisibility of binomial minors.
+  Continued work on irregular sample sets, products of polynomials
+  and tensor versions of the determinant bound. Extended the remit
+  to related arithmetic and probability results at the user's invitation.
+
+* 03:24–03:33. Derived an auxiliary polynomial gap criterion.
+  The missing real lower bound on a Taylor coefficient remains open.
+  Strengthened ordinary prefix estimates, including a simultaneous
+  coupling of block totals to independent sums.
+* 03:34–03:45. Found a two-target restart argument. The exact
+  1,024-row cover leaves just three possible bad rows with incompatible
+  spacing. Counting many eligible starts in each successful block
+  proves exponential lower deviations and existence of a limiting
+  speed in natural density for optimal relaxed paths. Multiple
+  independent mathematical checks and a second interval computation
+  agreed.
+* 03:46–03:51. Compiled the restart lemma in Lean, introducing one
+  more native Boolean check. Derived limiting speeds for exception
+  budgets and penalties and two-sided computability of the constants.
+  Reviewed the two-sided valuation recurrence and the tilted transfer
+  proof of moderate deviations for ordinary trajectories.
+* 03:52–04:02. Investigated quantitative reverse reachability. A loop
+  with four ups and seven halvings permits a smaller switching ratio.
+  The initial bound on the new displacement left gaps in the cover.
+  Tightening the local inequality to 12/5 and carrying more candidate
+  words closed both checks. The resulting proof gives the same upper
+  bound for every pair of positive endpoints with target prime to 3.
+  Independently derived bounds of square-root order near zero exception
+  budget are under review.
+
+* 04:03–04:10. Independently replayed the reverse search. Extended
+  the bounds to signed constants coprime to six by a rational lift.
+  Moving a single halving among fixed ups gives a ternary restart
+  lemma, hence a limit and two-sided computability for the typical
+  optimum from a fixed source.
+* 04:11–04:16. Audited the sharp small-budget proofs, including the
+  Brownian last-passage law on unbiased bits, and the ordinary-prefix
+  clock estimates. Recorded literature and scope. Tried extending the
+  arithmetic argument with small-coefficient high-order zeros and
+  partially specified determinants. The necessary nonvanishing or
+  rank estimate is still missing.
+* 04:17–04:23. Established a positive threshold above 0.23 exceptions
+  per target bit for paths of logarithmic length from a fixed source.
+  Compared pair distances with sums of two distances via 1. Proved
+  a deterministic additive estimate for shortest nonempty loops
+  using linear forms in logarithms. Sent the arguments for review.
+  Reverse quadratic Lean formalization is also in progress.
+* 04:24–04:35. Verified the pair and shortest-loop estimates.
+  Compiled the full reverse quadratic Lean theorem and the signed
+  orbit classification. Extended the typical and sparse-budget results
+  to progressions. Applied exact word and policy certificates to bound
+  the critical reverse rate strictly between 0.245 and 0.375 per bit.
+* 04:36–04:48. Tested both valuation recurrences. Ruled out very long
+  sparse blocks in certain exponent geometries using integer
+  recurrences and a logarithmic forms estimate. Found an additive
+  comparison for optimal counts at arbitrary hard exception caps and
+  isolated a rank obstruction for sparse samples.
+* 04:49–04:58. Found criteria on progressions for ordinary Collatz
+  and fixed exception counts. Checked the negative lift through
+  six exceptions. Studied slow digit prefixes and normal extensions,
+  established a polynomial time obstruction below the reverse rate,
+  and recorded a conditional reduction to polynomial rigidity.
+  No uniform fixed power saving obtained.
+* 04:59–05:01. Final reviews and sanitizer checks. Began a fresh
+  build from an archive of the committed mathematical work and moved
+  into consolidation at 05:01 UTC.
+* From 05:01. Reproduced the initial output and recurrence samples,
+  reran the main Lean build and axiom audit, checked upstream and
+  historical files for changes, and prepared the handoff and local
+  backup. No pushes or external publication.
