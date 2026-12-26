@@ -16,7 +16,7 @@ namespace Bounds.Entropy.Padic
 open Finset
 
 variable {ι : Type} [Fintype ι] {c z : ι → ℤ} {n : ι → ℕ}
-    {S M E F G C L m s : ℕ}
+    {S M D E F G C L m s : ℕ}
 
 def form (c : ι → ℤ) (n : ι → ℕ) (z : ι → ℤ) (m s : ℕ) : ℤ :=
   ∑ i, c i * (n i).choose s * z i^m
@@ -71,20 +71,36 @@ theorem nonzero_moment (hi : Function.Injective n) (hc : c ≠ 0) (z : ι → �
     simpa [form] using h
   exact funext fun i => separate _ hi hs i (mem_univ _)
 
+lemma choose_bound {a : ℕ} (ha : a ≤ D*2^F) (s : ℕ) :
+    a.choose s ≤ 2^D * (2^(F+1))^s := by
+  apply Nat.le_of_mul_le_mul_left _ (Nat.factorial_pos s)
+  calc
+    _ = a.descFactorial s := (Nat.descFactorial_eq_factorial_mul_choose _ _).symm
+    _ ≤ (D*2^F)^s :=
+      (Nat.descFactorial_le_pow ..).trans (Nat.pow_le_pow_left ha _)
+    _ ≤ ((D+s).descFactorial s)*(2^F)^s := by
+      rw [mul_pow]
+      exact Nat.mul_le_mul_right _ ((Nat.pow_le_pow_left
+        (show D ≤ D+s+1-s by omega) s).trans (Nat.pow_sub_le_descFactorial ..))
+    _ ≤ s.factorial * 2^(D+s)*(2^F)^s := by
+      rw [Nat.descFactorial_eq_factorial_mul_choose]
+      exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (Nat.choose_le_two_pow ..))
+    _ = _ := by rw [pow_add,pow_succ,mul_pow]; ac_rfl
+
 theorem form_bound (hi : Fintype.card ι ≤ 2^L)
-    (hc : ∀ i, (c i).natAbs ≤ 2^E) (hn : ∀ i, n i ≤ 2^F)
+    (hc : ∀ i, (c i).natAbs ≤ 2^E) (hn : ∀ i, n i ≤ D*2^F)
     (hz : ∀ i, (z i).natAbs ≤ 2^G) (m s : ℕ) :
-    |form c n z m s| ≤ (2:ℤ)^(L+(E+F*s+G*m)) := by
+    |form c n z m s| ≤ (2:ℤ)^(L+(D+E+(F+1)*s+G*m)) := by
   apply (abs_sum_le_sum_abs ..).trans
   calc
-    _ ≤ ∑ _ : ι, (2:ℤ)^(E+F*s+G*m) := by
+    _ ≤ ∑ _ : ι, (2:ℤ)^(D+E+(F+1)*s+G*m) := by
       apply sum_le_sum
       intro i _
       rw [abs_mul,abs_mul,abs_pow,← Int.natCast_natAbs,← Int.natCast_natAbs,
-        ← Int.natCast_natAbs,Int.natAbs_natCast,pow_add,pow_add,pow_mul,pow_mul]
-      have hchoose : (n i).choose s ≤ (2^F)^s :=
-        (Nat.choose_le_pow ..).trans (Nat.pow_le_pow_left (hn _) _)
-      have hp := Nat.mul_le_mul (Nat.mul_le_mul (hc i) hchoose) (Nat.pow_le_pow_left (hz i) m)
+        ← Int.natCast_natAbs,Int.natAbs_natCast,pow_add,pow_add,pow_add,pow_mul,pow_mul]
+      have hp := Nat.mul_le_mul (Nat.mul_le_mul (hc i)
+        (choose_bound (hn i) s)) (Nat.pow_le_pow_left (hz i) m)
+      rw [mul_left_comm _ (2^D), ← mul_assoc (2^D)] at hp
       exact_mod_cast hp
     _ ≤ _ := by
       rw [sum_const, card_univ, nsmul_eq_mul,pow_add _ L]
@@ -92,8 +108,8 @@ theorem form_bound (hi : Fintype.card ι ≤ 2^L)
 
 /-- A collision among the first `S` moments on each of `M` rows. -/
 theorem small_moments (hi : Fintype.card ι ≤ 2^L)
-    (hn : ∀ i, n i ≤ 2^F) (hz : ∀ i, (z i).natAbs ≤ 2^G)
-    (hsize : L+(E+F*S+G*M) ≤ C)
+    (hn : ∀ i, n i ≤ D*2^F) (hz : ∀ i, (z i).natAbs ≤ 2^G)
+    (hsize : L+(D+E+(F+1)*S+G*M) ≤ C)
     (hcard : (C+2)*(M*S) < E * Fintype.card ι) :
     ∃ c : ι → ℤ, c ≠ 0 ∧ (∀ i, (c i).natAbs ≤ 2^E) ∧
       ∀ m < M, ∀ s < S, form c n z m s = 0 := by
@@ -106,7 +122,7 @@ theorem small_moments (hi : Fintype.card ι ≤ 2^L)
       (form_bound (c := w x) hi
         (fun i => by simp [w]) hn hz _ _).trans
         (pow_le_pow_right₀ (by decide) ((Nat.add_le_add_left
-          (Nat.add_le_add (Nat.add_le_add_left (Nat.mul_le_mul_left F u.2.isLt.le) _)
+          (Nat.add_le_add (Nat.add_le_add_left (Nat.mul_le_mul_left (F+1) u.2.isLt.le) _)
             (Nat.mul_le_mul_left G u.1.isLt.le)) _).trans hsize))
     exact mem_Icc.mpr (abs_le.mp h)
   let f (x : V) (u : Fin M × Fin S) : I := ⟨_,hv x u⟩
