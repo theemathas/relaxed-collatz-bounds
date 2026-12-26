@@ -42,6 +42,14 @@ run_cmd do
   for (name, allowNative) in [
       (``Bounds.Density.ordinary_of_quadratic,false), (``Bounds.Density.ordinary_finish,true),
       (``Bounds.Density.ordinary_prefix,true), (``Bounds.Density.tau_density,true),
+      (``Bounds.ladder,false),
+      (``Bounds.ladder_estimate,false),
+      (``Bounds.Saving.optimize,false),
+      (``Bounds.tau_saving,true),
+      (``Bounds.steps_saving,true),
+      (``Bounds.reverseProfiles,true),
+      (``Bounds.reverseTau_subquadratic,true),
+      (``Bounds.all_pairs_subquadratic,true),
       (``Bounds.Compression.eliminate,false), (``Bounds.Compression.modular_count,false),
       (``Bounds.Compression.few_scales,false), (``Bounds.sparseBlocks,true),
       (``Bounds.runs_of_sparse,false), (``Bounds.subquadratic_of_sparse,true), (``Bounds.tau_subquadratic,true),
@@ -152,3 +160,16 @@ example : ∀ d : ℕ, ∃ N : ℕ, ∀ x : ℕ, N ≤ x →
 #print axioms Bounds.Density.ordinary_finish
 #print axioms Bounds.Density.ordinary_prefix
 #print axioms Bounds.Density.tau_density
+
+-- Uniform forward saving and inverse little-oh.
+#check Bounds.ladder
+#check Bounds.steps_saving
+#check Bounds.all_pairs_subquadratic
+#print axioms Bounds.ladder
+#print axioms Bounds.ladder_estimate
+#print axioms Bounds.Saving.optimize
+#print axioms Bounds.tau_saving
+#print axioms Bounds.steps_saving
+#print axioms Bounds.reverseProfiles
+#print axioms Bounds.reverseTau_subquadratic
+#print axioms Bounds.all_pairs_subquadratic

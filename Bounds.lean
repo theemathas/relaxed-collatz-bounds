@@ -1,4 +1,6 @@
 import Bounds.Descent
+import Bounds.Rate
+import Bounds.SparseReverseSubquadratic
 import Bounds.Length
 import Bounds.Loops
 import Bounds.LocalVerified
