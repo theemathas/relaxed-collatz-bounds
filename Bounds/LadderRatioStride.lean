@@ -82,13 +82,10 @@ theorem stride_gap {D G L : ℕ}
   obtain ⟨p,hp,hp₁,hp₂,hp₃,hp₄⟩ := extract hr hr' hT hT' hK hd hN hP hQ hQ' hE hW
   exact h ⟨p,hp,hp₁,hp₂,hp₃,hp₄⟩
 
-theorem spread_size {G L N D : ℕ}
-    (hD : 10^10 ≤ D) (hG : D^2 ≤ G) (hL : L ≤ G*D) (hN : N ≤ G*D) :
+theorem spread_size_linear {G L N D : ℕ}
+    (hD : 10^10 ≤ D) (hGD : 10^10*D ≤ G) (hL : L ≤ G*D) (hN : N ≤ G*D) :
     1000*(L+N+1) ≤ 2^(G/1000) := by
   let k := G/2000
-  have hGD : 10^10 * D ≤ G := by
-    rw [sq] at hG
-    exact (Nat.mul_le_mul_right _ hD).trans hG
   have ha : G ≤ 2100*k := by unfold k; omega
   have hb : 4000000*D ≤ k := by unfold k; omega
   have hc : 0 < G*D := mul_pos (by omega) (by omega)
@@ -96,6 +93,14 @@ theorem spread_size {G L N D : ℕ}
     (show 2*k ≤ G/1000 by unfold k; omega))
   refine le_trans ?_ (Nat.two_mul_sq_add_one_le_two_pow_two_mul k)
   linarith [Nat.mul_le_mul ha hb]
+
+theorem spread_size {G L N D : ℕ}
+    (hD : 10^10 ≤ D) (hG : D^2 ≤ G) (hL : L ≤ G*D) (hN : N ≤ G*D) :
+    1000*(L+N+1) ≤ 2^(G/1000) := by
+  have hGD : 10^10 * D ≤ G := by
+    rw [sq] at hG
+    exact (Nat.mul_le_mul_right _ hD).trans hG
+  exact spread_size_linear hD hGD hL hN
 
 /-- Separated digit sums, in the shape used by entropy compression. -/
 theorem stride_spread {D G L : ℕ}
