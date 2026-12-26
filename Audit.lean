@@ -52,6 +52,17 @@ run_cmd do
       (``Bounds.all_pairs_subquadratic,true),
       (``Bounds.reverseTau_saving,true),
       (``Bounds.all_pairs_saving,true),
+      (``Bounds.Density.Drift.test_sound,false),
+      (``Bounds.Density.Potential.sound,false),
+      (``Bounds.Density.Drift.verified,true),
+      (``Bounds.Density.Drift.tau_upper,true),
+      (``Bounds.Density.elementary_lower,true),
+      (``Bounds.Density.upper_speed,true),
+      (``Bounds.Density.sparse_lower,false),
+      (``Bounds.Density.sublinear_cap_lower,false),
+      (``Bounds.Trade.reciprocal,true),
+      (``Bounds.Trade.Route.count,false),
+      (``Bounds.Trade.Route.loss_le,false),
       (``Bounds.Compression.eliminate,false), (``Bounds.Compression.modular_count,false),
       (``Bounds.Compression.few_scales,false), (``Bounds.sparseBlocks,true),
       (``Bounds.runs_of_sparse,false), (``Bounds.subquadratic_of_sparse,true), (``Bounds.tau_subquadratic,true),
@@ -179,3 +190,19 @@ example : ∀ d : ℕ, ∃ N : ℕ, ∀ x : ℕ, N ≤ x →
 #check Bounds.all_pairs_saving
 #print axioms Bounds.reverseTau_saving
 #print axioms Bounds.all_pairs_saving
+
+-- Density with arbitrary or sublinear exception budgets, and uniform Pareto paths.
+#check Bounds.Density.Drift.tau_upper
+#check Bounds.Density.sparse_lower
+#check Bounds.Trade.reciprocal
+#print axioms Bounds.Density.Drift.test_sound
+#print axioms Bounds.Density.Potential.sound
+#print axioms Bounds.Density.Drift.verified
+#print axioms Bounds.Density.Drift.tau_upper
+#print axioms Bounds.Density.elementary_lower
+#print axioms Bounds.Density.upper_speed
+#print axioms Bounds.Density.sparse_lower
+#print axioms Bounds.Density.sublinear_cap_lower
+#print axioms Bounds.Trade.reciprocal
+#print axioms Bounds.Trade.Route.count
+#print axioms Bounds.Trade.Route.loss_le
