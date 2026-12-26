@@ -1,0 +1,54 @@
+import Lean.Util.CollectAxioms
+import Bounds
+
+open Bounds RelaxedCollatz
+
+#print Step
+#print Runs
+#print Steps
+#print tau
+#check exact_length
+#check tau_attained
+#check tau_le
+#check descent
+#check quadratic
+#check tau_quadratic
+
+#print axioms Bounds.exact_length
+#print axioms Bounds.descent_of_rules
+#print axioms Bounds.quadratic_of_descent
+#print axioms Bounds.loop_of_check
+#print axioms Bounds.local_of_check
+#print axioms Bounds.replace_of_check
+#print axioms Bounds.loopRule
+#print axioms Bounds.localRule
+#print axioms Bounds.replaceRule
+#print axioms Bounds.descent
+#print axioms Bounds.quadratic
+#print axioms Bounds.tau_quadratic
+
+-- Independently specify each edge and the precise total-length bound.
+example (x y : ℕ) :
+    Step x y ↔ 0 < x ∧ (y = 3*x+1 ∨ (x%2=0 ∧ y=x/2)) := Iff.rfl
+
+example : ∃ C : ℕ, ∀ x : ℕ, 2 ≤ x →
+    ∃ n : ℕ, n ≤ C * (Nat.log 2 x)^2 ∧ Steps n x 1 := by
+  obtain ⟨C,h⟩ := tau_quadratic
+  exact ⟨C, fun x hx => ⟨tau x,h x hx,tau_attained (by omega)⟩⟩
+
+-- Reject any proof dependency beyond the standard logical axioms and
+-- Lean's native evaluation. The first three checks allow no native trust.
+run_cmd do
+  for (name, allowNative) in [
+      (``Bounds.exact_length,false), (``Bounds.descent_of_rules,false),
+      (``Bounds.tree_sound,false), (``Bounds.local_of_check,true),
+      (``Bounds.loop_of_check,true), (``Bounds.replace_of_check,true),
+      (``Bounds.descent,true), (``Bounds.quadratic,true),
+      (``Bounds.tau_attained,true), (``Bounds.tau_le,true),
+      (``Bounds.tau_quadratic,true)] do
+    let axioms ← Lean.collectAxioms name
+    let unexpected := axioms.filter fun a =>
+      ![``propext,``Classical.choice,``Quot.sound].contains a &&
+      !(allowNative && [`Lean.ofReduceBool,`Lean.trustCompiler].contains a)
+    unless unexpected.isEmpty do
+      throwError "{name} has additional assumptions {unexpected.toList}"
