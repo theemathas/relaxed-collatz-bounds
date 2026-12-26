@@ -50,6 +50,8 @@ run_cmd do
       (``Bounds.reverseProfiles,true),
       (``Bounds.reverseTau_subquadratic,true),
       (``Bounds.all_pairs_subquadratic,true),
+      (``Bounds.reverseTau_saving,true),
+      (``Bounds.all_pairs_saving,true),
       (``Bounds.Compression.eliminate,false), (``Bounds.Compression.modular_count,false),
       (``Bounds.Compression.few_scales,false), (``Bounds.sparseBlocks,true),
       (``Bounds.runs_of_sparse,false), (``Bounds.subquadratic_of_sparse,true), (``Bounds.tau_subquadratic,true),
@@ -173,3 +175,7 @@ example : ∀ d : ℕ, ∃ N : ℕ, ∀ x : ℕ, N ≤ x →
 #print axioms Bounds.reverseProfiles
 #print axioms Bounds.reverseTau_subquadratic
 #print axioms Bounds.all_pairs_subquadratic
+
+#check Bounds.all_pairs_saving
+#print axioms Bounds.reverseTau_saving
+#print axioms Bounds.all_pairs_saving
