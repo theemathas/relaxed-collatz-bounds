@@ -42,8 +42,8 @@ private theorem mean_inc (hc : 1 ≤ C) (hd : Domination C)
   apply abs_le.mpr
   constructor <;> linarith only [h₁,h₂,h₃,h₄,gap_nn m,show (0:ℝ)≤u*m by positivity]
 
-private theorem inc_mgf (hc : 1 ≤ C) (hd : Domination C)
-    (hu : 0<u) (hu' : u ≤ 1) (hs : Control C m (u*m)) (hd' : d < 2^i)
+private theorem inc_mgf (hu' : u ≤ 1)
+    (hs : |avg m (inc i m d)| ≤ 10*C*(u*m))
     (ht : |s| *m=u) :
     avg m (fun x => exp (s*inc i m d x)) ≤ exp ((10*C+1)*|s| *u*m) := by
   have h₁ (x) : |s*inc i m d x| ≤ u := by
@@ -53,11 +53,12 @@ private theorem inc_mgf (hc : 1 ≤ C) (hd : Domination C)
   rw [avg_mul,exp_le_exp]
   have h₂ := (le_abs_self (s*avg m (inc i m d)))
   rw [abs_mul] at h₂
-  linarith only [h₂,mul_le_mul_of_nonneg_left (mean_inc hc hd hd' hu hs) (abs_nonneg s),
+  linarith only [h₂,mul_le_mul_of_nonneg_left hs (abs_nonneg s),
     congrArg (·*u) ht]
 
-theorem mgf (hc : 1 ≤ C) (hd : Domination C)
-    (hm : 0 < m) (hu : 0<u) (hu' : u ≤ 1) (hs : Control C m (u*m))
+theorem mgf_of_mean (hc : 1 ≤ C)
+    (hm : 0 < m) (hu : 0<u) (hu' : u ≤ 1)
+    (hs : ∀ i d : ℕ, d < 2^i → |avg m (inc i m d)| ≤ 10*C*(u*m))
     (ht : |s| *m=u) (n : ℕ) :
     avg n (fun x => exp (s*score n x)) ≤ exp ((10*C+1)*|s| *u*n + u) := by
   induction n using Nat.strong_induction_on with
@@ -80,11 +81,17 @@ theorem mgf (hc : 1 ≤ C) (hd : Domination C)
     simp only [score_add,mul_add s,exp_add,avg_mul]
     apply le_trans (b:=avg i (fun d => exp (s*score i d)*exp ((10*C+1)*|s| *u*m)))
     · exact avg_local i (fun d hd' => mul_le_mul_of_nonneg_left
-        (inc_mgf hc hd hu hu' hs hd' ht) (exp_pos _).le)
+        (inc_mgf hu' (hs i d hd') ht) (exp_pos _).le)
     rw [avg_mul']
     apply le_trans (mul_le_mul_of_nonneg_right hs' (exp_pos _).le)
     rw [←exp_add,←exp_add]
     push_cast
     exact le_of_eq (by congr 1;ring)
+
+theorem mgf (hc : 1 ≤ C) (hd : Domination C)
+    (hm : 0 < m) (hu : 0<u) (hu' : u ≤ 1) (hs : Control C m (u*m))
+    (ht : |s| *m=u) (n : ℕ) :
+    avg n (fun x => exp (s*score n x)) ≤ exp ((10*C+1)*|s| *u*n + u) :=
+  mgf_of_mean hc hm hu hu' (fun _ _ hp => mean_inc hc hd hp hu hs) ht n
 
 end Bounds.BasinMean

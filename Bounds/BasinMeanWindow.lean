@@ -61,11 +61,13 @@ theorem window_bounds (hu : 1 ≤ u) (j : ℕ) :
   unfold windowSize
   exact ⟨Nat.le_ceil _,by linarith only [hp,Nat.ceil_lt_add_one (show 0 ≤ 20*u^j by linarith only [hp])]⟩
 
-theorem accurate (hc : 1 ≤ C) (hd : Domination C) :
+theorem accurate_of_tail (hc : 1 ≤ C)
+    (hδ : 0<δ) (hK : 0<K) (h : ∀ n : ℕ, 1 ≤ n →
+    mass (2^n) (fun x => K*(n:ℝ)^(1-δ) ≤ |score n x|) ≤
+      2^n*((1+C)*exp (-(n:ℝ)^(1/4:ℝ)))) :
     ∃ j : ℕ, 4 ≤ j ∧ ∃ K : ℝ, 0<K ∧ ∀ᶠ u : ℝ in atTop,
       ∀ M : ℕ, mass M (Bad K u (windowSize j u)) ≤
         (M+(2^(windowSize j u):ℕ))*exp (-(1/2)*u) := by
-  obtain ⟨δ,K,hδ,hK,h⟩ := deviation hc hd
   obtain ⟨i,hi⟩ := exists_nat_gt (1/δ)
   let j := i+4
   have hj : 4 ≤ j := by unfold j;omega
@@ -86,8 +88,7 @@ theorem accurate (hc : 1 ≤ C) (hd : Domination C) :
       have hl' : u^j ≤ n := by linarith only [hh,(window_bounds hu j).1]
       have hn' : 1 ≤ n := Nat.cast_le (α:=ℝ) |>.mp (by
         rw [Nat.cast_one];exact (one_le_pow₀ hu).trans hl')
-      have h₀ := h n hn' 0 0 (by simp)
-      simp only [inc,count,Nat.zero_add,pow_zero,one_mul,best_zero,Nat.sub_zero] at h₀
+      have h₀ := h n hn'
       exact (mass_mono (P:=Q n) le_rfl (fun x _ h => h.2)).trans
         (one_window hc hu hK hδ hj hj' hl' (show n≤H by omega) h₀ M)
     rw [mass_zero fun x _ h => hl h.1]
@@ -104,5 +105,15 @@ theorem accurate (hc : 1 ≤ C) (hd : Domination C) :
   rw [←exp_add,show 1/2*u + -u = -(1/2)*u by ring] at ht
   exact le_trans (le_of_eq (by ring)) (mul_le_mul_of_nonneg_left ht
     (by positivity : (0:ℝ) ≤ M+(2^H:ℕ)))
+
+theorem accurate (hc : 1 ≤ C) (hd : Domination C) :
+    ∃ j : ℕ, 4 ≤ j ∧ ∃ K : ℝ, 0<K ∧ ∀ᶠ u : ℝ in atTop,
+      ∀ M : ℕ, mass M (Bad K u (windowSize j u)) ≤
+        (M+(2^(windowSize j u):ℕ))*exp (-(1/2)*u) := by
+  obtain ⟨δ,K,hδ,hK,h⟩ := deviation hc hd
+  apply accurate_of_tail hc hδ hK
+  intro n hn
+  have h₀ := h n hn 0 0 (by simp)
+  simpa only [score,inc,count,Nat.zero_add,pow_zero,one_mul,best_zero,Nat.sub_zero] using h₀
 
 end Bounds.BasinMean

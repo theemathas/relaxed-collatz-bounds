@@ -54,16 +54,18 @@ private theorem fourth (hm : 1 ≤ m) (hn : m^4 ≤ n)
   rw [mul_pow]
   linarith only [mul_le_mul_of_nonneg_right hh (Nat.cast_nonneg (α:=ℝ) n)]
 
-private theorem window (hc : 1 ≤ C) (hd : Domination C)
-    (hm : 1 ≤ m) (hn : m^4 ≤ n) (hu : 0<u) (hu' : u ≤ 1)
-    (hs : Control C m (u*m)) (hs' : 1 ≤ u*m) (hp : d < 2^i)
+theorem window_of_mgf (hc : 1 ≤ C)
+    (hm : 1 ≤ m) (hn : m^4 ≤ n) (hu : 0<u) (hs' : 1 ≤ u*m)
+    (f : ℕ → ℝ) (hh : ∀ t : ℝ, 0<t → t*m=u →
+      avg n (fun x => exp (t*f x) + exp (-t*f x)) ≤
+        (1+C)*exp ((10*C+1)*t*u*n+u))
     {R : ℝ} (hR : (10*C+3)*u*n ≤ R) :
-    mass (2^n) (fun x => R ≤ |inc i n d x|) ≤
+    mass (2^n) (fun x => R ≤ |f x|) ≤
       2^n*((1+C)*exp (-(n:ℝ)^(1/4:ℝ))) := by
   let t := u/m
   have ht : 0<t := by unfold t;positivity
   have he : t*m=u := div_mul_cancel₀ _ (by positivity)
-  have h₁ := conditional hc hd hm hu hu' hs hp ht he n
+  have h₁ := hh t ht he
   have h₂ := fourth hm hn hu hs' ht he
   have h₃ := mul_le_mul_of_nonneg_left (leftover hm hn hu.le hs') ht.le
   rw [he] at h₃
@@ -71,7 +73,7 @@ private theorem window (hc : 1 ≤ C) (hd : Domination C)
     linarith only [h₂,h₃,mul_le_mul_of_nonneg_left hR ht.le]
   apply le_of_mul_le_mul_right _ (exp_pos (t*R))
   apply le_trans (mass_tilt (N:=2^n)
-    (fun x => exp (t*inc i n d x) + exp (-t*inc i n d x)) (fun x => by positivity) ?_)
+    (fun x => exp (t*f x) + exp (-t*f x)) (fun x => by positivity) ?_)
   · rw [avg,div_le_iff₀ (by positivity)] at h₁
     apply h₁.trans
     have hh := mul_le_mul_of_nonneg_left (exp_le_exp.mpr h₄)
@@ -79,7 +81,7 @@ private theorem window (hc : 1 ≤ C) (hd : Domination C)
     rw [exp_add _ (t*R)] at hh
     linarith only [mul_le_mul_of_nonneg_right hh (show (0:ℝ)≤2^n by positivity)]
   intro x _ hx
-  have hx' : R ≤ inc i n d x ∨ R ≤ -inc i n d x := le_abs.mp hx
+  have hx' : R ≤ f x ∨ R ≤ -f x := le_abs.mp hx
   rcases hx' with h|h
   · exact (exp_le_exp.mpr (mul_le_mul_of_nonneg_left h ht.le)).trans
       (le_add_of_nonneg_right (exp_pos _).le)
@@ -97,7 +99,8 @@ theorem deviation (hc : 1 ≤ C) (hd : Domination C) :
   refine ⟨δ,(10*C+3)*2,hδ,by positivity,?_⟩
   intro n hn i d hp
   obtain ⟨m,u,hm,hl,hu,hu',h₀,h₁,hs⟩ := h n hn
-  apply window hc hd hm hl hu hu' hs h₀ hp
+  apply window_of_mgf hc hm hl hu h₀ (inc i n d)
+    (fun _ ht he => conditional hc hd hm hu hu' hs hp ht he n)
   have h₂ : (0:ℝ)<n := by exact_mod_cast hn
   rw [rpow_sub h₂,rpow_one,←mul_div_assoc,le_div_iff₀ (by positivity)]
   linarith only [mul_le_mul_of_nonneg_right h₁
