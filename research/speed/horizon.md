@@ -2,7 +2,8 @@
 
 Use the conventions of [the dyadic speed theorem](lean.md).
 Write $A_H(x)$ for the minimum number of ups to make exactly $H$
-halvings with arbitrary endpoint. Put $D=2^B3^G$, $a=A_B(d)$
+halvings with arbitrary endpoint. At the representative zero the
+count is 0, also realized by $H$ halvings from $2^H$. Put $D=2^B3^G$, $a=A_B(d)$
 and $s=(1+\mu)/(\ln 2-\mu\ln 3)$.
 
 **Relaxed optimum.** For every natural $K$ and $\varepsilon>0$ there
@@ -68,13 +69,14 @@ error in [the conditional rate proof](return.md).
 
 Fix $C>3/\ln(4/3)$. Count $0\le x<2^M$ such that $w=3^A x+d$
 does not visit $[0,2^z]$ in the first $C\ln w$ ordinary operations
-(including time zero). For $0\le d\le3^A$ and sufficiently large $M$,
+(including time zero). The case $w=0$
+succeeds immediately at time zero. For $0\le d\le3^A$,
 
 * for every fixed natural $K$ there are $c,D>0$ giving a count
-  at most $2^M e^{-cz}$ if $A\le KM$ and $z\ge D\ln M$
+  at most $2^M e^{-cz}$ for all sufficiently large $M$ if $A\le KM$ and $z\ge D\ln M$
   ([Wide.major](../../Bounds/WideMajor.lean)),
 * there are $\beta,c,H>0$ giving a count at most $H2^M e^{-cz}$
-  if $A\le\beta M$ and $z\ge0$
+  for all sufficiently large $M$ if $A\le\beta M$ and $z\ge0$
   ([Wide.power](../../Bounds/WidePower.lean)).
 
 For the first estimate take a record test of length

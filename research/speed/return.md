@@ -50,7 +50,7 @@ Thus [offset_bound](../../Bounds/Offset.lean) gives a constant $E_0$
 such that every state after $i$ halvings and $A+r$ ups lies between
 $3^r V$ and $3^r(V+E_0)$. At zero, lift the word by adding $2^i$
 to its input and subtract the exact output shift. Follow the selected
-word to its first crossing of $R(A,i)$ after the split. The gain at
+word to its first crossing of $R(A,i)$ at or after the split. The gain at
 this crossing is at most twice the threshold. Each additional up
 contributes at most two in the displayed normalization, giving the
 linear error. For $3^t>2^n$ a fixed positive fraction already satisfy

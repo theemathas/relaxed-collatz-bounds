@@ -27,9 +27,9 @@ $0\le f(k+1)-f(k)\le\ln 2$ for all $k\ge0$.
   $f(k)\le g(k)\le f(k)+C'$ at every $k$, for an absolute $C'$.
 
 For instance, arbitrarily many alternating intervals of zero and
-maximal slope are possible with the same uniform tolerance. The
-choice of an optimum can change at every horizon. These are the actual
-optima among all legal words at that horizon.
+maximal slope are possible with the same uniform tolerance. Optimization is
+separate at each horizon. No single word is asserted to optimize all
+horizons.
 
 ## Two choices of continuation
 
@@ -93,8 +93,8 @@ per progression. This follows by inserting the bounded profile
 error into the center in the progression law.
 
 **Limitation.** An infinite word need not be eventually zero.
-Following the maximal slope to $H$ can require inputs of order
-$2^H$. It would take a further argument to force it out to
+The finite construction through $H$ gives only the size bound
+$w_H<2^{i+H}$. It would take a further argument to force it out to
 arbitrarily large multiples of the bit length of a positive integer.
 Neither arbitrary profile tracking nor its converse decides the
 uniform logarithmic conjecture.
