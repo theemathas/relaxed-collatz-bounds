@@ -28,8 +28,9 @@ $O(N^{1-c})$ for the lower estimate and
 $O(N\exp(-c'\sqrt{\ln N}))$ for the upper estimate.
 The constants are independent of the choice of fixed source in
 (1)–(2), though the error bounds can depend on it. We leave the
-critical hard budget open. Below it we do **not** exclude paths
-of superlogarithmic length.
+critical hard budget open. Below it the [long-excursion argument](power.md)
+strengthens the time cutoff to a small positive power of the target.
+There is no exclusion with unrestricted time.
 
 ## 1. Policies and run counts
 
