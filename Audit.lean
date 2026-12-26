@@ -140,6 +140,20 @@ run_cmd do
       (``Bounds.Aggregate.gain,false),
       (``Bounds.Budget.orders,false),
       (``Bounds.Single.hard_upper,true),
+      (``Bounds.Entropy.sparse_prune,false),
+      (``Bounds.Entropy.jump_profile,false),
+      (``Bounds.Price.Certificate.verify_sound,false),
+      (``Bounds.Price.Certificate.verify_complete,true),
+      (``Bounds.Price.Certificate.interval_sound,false),
+      (``Bounds.Price.Certificate.interval_complete,true),
+      (``Bounds.Price.Certificate.budget_sound,false),
+      (``Bounds.Price.Certificate.budget_complete,true),
+      (``Bounds.Entropy.cluster,false),
+      (``Bounds.Entropy.cluster_pow,false),
+      (``Bounds.Ratio.cluster,false),
+      (``Bounds.Ratio.cluster_stride,false),
+      (``Bounds.wronskian_bound,false),
+      (``Bounds.product_bound,false),
       (``Bounds.Compression.eliminate,false), (``Bounds.Compression.modular_count,false),
       (``Bounds.Compression.few_scales,false), (``Bounds.sparseBlocks,true),
       (``Bounds.runs_of_sparse,false), (``Bounds.subquadratic_of_sparse,true), (``Bounds.tau_subquadratic,true),
@@ -418,3 +432,19 @@ example : ∃ C : ℕ, ∀ L x y, 0 < x → y%3 ≠ 0 →
 #print axioms Bounds.Aggregate.gain
 #print axioms Bounds.Budget.orders
 #print axioms Bounds.Single.hard_upper
+
+#check Bounds.Price.Certificate.budget_complete
+#print axioms Bounds.Entropy.sparse_prune
+#print axioms Bounds.Entropy.jump_profile
+#print axioms Bounds.Price.Certificate.verify_sound
+#print axioms Bounds.Price.Certificate.verify_complete
+#print axioms Bounds.Price.Certificate.interval_sound
+#print axioms Bounds.Price.Certificate.interval_complete
+#print axioms Bounds.Price.Certificate.budget_sound
+#print axioms Bounds.Price.Certificate.budget_complete
+#print axioms Bounds.Entropy.cluster
+#print axioms Bounds.Entropy.cluster_pow
+#print axioms Bounds.Ratio.cluster
+#print axioms Bounds.Ratio.cluster_stride
+#print axioms Bounds.wronskian_bound
+#print axioms Bounds.product_bound
