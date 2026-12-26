@@ -1,4 +1,9 @@
 import Bounds.Descent
+import Bounds.ProgressOrdinary
+import Bounds.OrdinaryMoments
+import Bounds.OrdinaryPower
+import Bounds.EntropyArch
+import Bounds.TensorCut
 import Bounds.OrdinaryTest
 import Bounds.EntropyGridMark
 import Bounds.LadderVariable

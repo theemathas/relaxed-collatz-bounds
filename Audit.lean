@@ -196,6 +196,26 @@ run_cmd do
       (``Bounds.Entropy.Grid.sparse_support,false),
       (``Bounds.Variable.upper,true),
       (``Bounds.Tensor.obstruction,false),
+      (``Bounds.Tao.fourier,false),
+      (``Bounds.Tao.joint,false),
+      (``Bounds.Resample.law,false),
+      (``Bounds.Ordinary.visits,false),
+      (``Bounds.Ordinary.levels,false),
+      (``Bounds.Ordinary.endings,true),
+      (``Bounds.Ordinary.exceptions_all,true),
+      (``Bounds.Ordinary.visit_power,false),
+      (``Bounds.Ordinary.level_exp,false),
+      (``Bounds.Ordinary.ending_exp,true),
+      (``Bounds.Ordinary.exception_exp,true),
+      (``Bounds.Resample.suffix_bounds,true),
+      (``Bounds.Resample.exceptions_iff,true),
+      (``Bounds.Tao.decay,false),
+      (``Bounds.Tao.extra_projected,false),
+      (``Bounds.Progress.uniform,false),
+      (``Bounds.Clock.odd_log,false),
+      (``Bounds.Progress.strong,false),
+      (``Bounds.Tensor.sparse_obstruction,false),
+      (``Bounds.Entropy.Arch.bound,false),
       (``Bounds.Compression.eliminate,false), (``Bounds.Compression.modular_count,false),
       (``Bounds.Compression.few_scales,false), (``Bounds.sparseBlocks,true),
       (``Bounds.runs_of_sparse,false), (``Bounds.subquadratic_of_sparse,true), (``Bounds.tau_subquadratic,true),
@@ -550,3 +570,33 @@ example : ∃ C : ℕ, ∀ L x y, 0 < x → y%3 ≠ 0 →
 #print axioms Bounds.Entropy.Grid.sparse_support
 #print axioms Bounds.Variable.upper
 #print axioms Bounds.Tensor.obstruction
+
+#check Bounds.Ordinary.visit_power
+#print Bounds.Resample.Meets
+#print Bounds.Resample.ExpMoment
+#print Bounds.Resample.stretch
+#check Bounds.Ordinary.exception_exp
+#check Bounds.Resample.suffix_spec
+#check Bounds.Progress.uniform
+#print Bounds.Progress.StrongLaw
+#check Bounds.Entropy.Arch.bound
+#print axioms Bounds.Tao.fourier
+#print axioms Bounds.Tao.joint
+#print axioms Bounds.Resample.law
+#print axioms Bounds.Ordinary.visits
+#print axioms Bounds.Ordinary.levels
+#print axioms Bounds.Ordinary.endings
+#print axioms Bounds.Ordinary.exceptions_all
+#print axioms Bounds.Ordinary.visit_power
+#print axioms Bounds.Ordinary.level_exp
+#print axioms Bounds.Ordinary.ending_exp
+#print axioms Bounds.Ordinary.exception_exp
+#print axioms Bounds.Resample.suffix_bounds
+#print axioms Bounds.Resample.exceptions_iff
+#print axioms Bounds.Tao.decay
+#print axioms Bounds.Tao.extra_projected
+#print axioms Bounds.Progress.uniform
+#print axioms Bounds.Clock.odd_log
+#print axioms Bounds.Progress.strong
+#print axioms Bounds.Tensor.sparse_obstruction
+#print axioms Bounds.Entropy.Arch.bound
