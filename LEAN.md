@@ -21,16 +21,26 @@ lake env lean Audit.lean
 installed dependencies. No upstream source or data are vendored. Avoid
 `lake clean` or updating shared dependencies through these links.
 
-`lean-certificates.sh` generates three untracked text files in `.lake/inputs`.
+`lean-certificates.sh` generates four untracked text files in `.lake/inputs`.
 Search takes several minutes here. The inverse tree comes from
 [pack-reverse.py](pack-reverse.py). The forward part reuses the generators
 under [research/audit](research/audit/) and packs repeated witness rows
-with [pack-lean.py](pack-lean.py). Run this step once per checkout and again
+with [pack-lean.py](pack-lean.py). The [canonical potential](research/speed/canonical-lean.md)
+uses `research/speed/canonical.sh` to produce `canonical.txt`. Run this step once per checkout and again
 if changing the generators. After changing any generated file, force
 recompilation of the affected `*Verified.lean` module, for example by
 moving the project's own `.lake/build` aside before the next build.
 Lake may otherwise reuse a cached module despite changes to `include_str`
 inputs. Neither generating nor parsing a witness is a trusted proof step.
+
+## Main results
+
+For the current theorem list and links to the proof modules see
+[the second research session](research/SESSION2.md). The strongest
+uniform bound is now [steps_log_saving](Bounds/LogBound.lean), which
+counts individual operations and includes the case of a target other
+than 1. The remaining sections describe the initial proof and the
+dependencies still in use.
 
 ## Statements and proof map
 
@@ -79,20 +89,29 @@ on a finite set, so the final constant is existential.
 
 ## Trust and audit
 
-There are six uses of `native_decide` here, in
+There are nine uses of `native_decide` here, in
 [LocalVerified](Bounds/LocalVerified.lean), [Loops](Bounds/Loops.lean),
 [ReplaceVerified](Bounds/ReplaceVerified.lean),
 [Backward](Bounds/Backward.lean),
-[InvVerified](Bounds/InvVerified.lean) and
-[InvCover](Bounds/InvCover.lean). The external library
+[InvVerified](Bounds/InvVerified.lean),
+[InvCover](Bounds/InvCover.lean),
+[DensityDrift](Bounds/DensityDrift.lean),
+[SpeedCanonicalVerified](Bounds/SpeedCanonicalVerified.lean) and
+[RejoinSearch](Bounds/RejoinSearch.lean). The last of these repeats
+the closed decision on `Backward.test 12` to use the one-target
+conclusion. The external library
 also uses it in `RelaxedCollatz.Verified`. This requires trust in Lean's
-native compiler and runtime for closed Boolean decisions. The soundness
-theorems work for arbitrary certificates. They use the already-verified
-upstream criterion, so their transitive dependencies include that native
-check. No `sorry`, custom axioms or admitted proofs are used.
+native compiler and runtime for closed Boolean decisions. The local and replacement
+certificate soundness proofs use the upstream criterion. The canonical
+potential soundness argument can be checked without that dependency.
+No `sorry`, custom axioms or admitted proofs are used.
 
 [Audit.lean](Audit.lean) prints definitions, theorem types and axiom
-dependencies. It rejects additional axioms. The final declarations use
+dependencies. The grouped traversal in `run_cmd` uses Lean's own
+`CollectAxioms.collect` with a shared visited set within each trust
+level. This checks the union over the explicitly listed roots, and
+rejects unexpected dependencies. Each individual `#print axioms` still
+starts afresh. The two groups allow only the first three or all five of
 `propext`, `Classical.choice`, `Quot.sound`, `Lean.ofReduceBool` and
 `Lean.trustCompiler`. The descent proof abstracted over three path rules,
 `descent_of_rules`, uses only the first three.

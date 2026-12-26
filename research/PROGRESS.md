@@ -155,3 +155,22 @@ Lean theorems toward the second session's results.
   decay with extra trits, then proved ordinary visits with square-root
   clock tolerance in arbitrary small ternary progressions. Started
   independent Lean regeneration in a fresh tree.
+* 09:32–09:55. Proved the ordinary clock and simultaneous cap bounds,
+  then the natural density of every exactly invariant set. Proved
+  elementary explicit separation of powers of two and three and
+  began the uniform slope and conditional probability arguments.
+* 09:55–10:15. Proved uniform ternary visits, the local mixed-modulus
+  speed law and the inverse-logarithmic rate for invariant sets.
+  Finished a fresh build at `420cf83` after regenerating all four
+  witnesses. Verified the polynomial comparison for low-tail counts.
+* 10:15–10:30. Bounded the total comparison error across geometric
+  crossings and averaged over available cut positions. Closed the
+  contraction for a power rate in the conditional mean. Transferred
+  this to typical optimum time. Proved Gaussian passage and policy
+  laws, and quantitative convergence of the lower-tail pressure.
+* 10:30–10:42. Proved profile tracking, its converse and the nested
+  progression laws. Proved the Gaussian law with invariant labels,
+  including total ordinary stopping time with unknown basin mass.
+  Proved logarithmic error in the lower-tail exponent at every
+  threshold and every prescribed prefix. All 3,841 build jobs
+  succeeded. Started the integrated final axiom audit.

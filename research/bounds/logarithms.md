@@ -109,4 +109,3 @@ and $a\ge2b$ allow direct comparison.
 
 Both main declarations have been checked using Lean 4.28.0.
 Their axiom audits report only propext, Classical.choice and Quot.sound.
-
