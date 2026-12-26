@@ -40,7 +40,13 @@ The three declarations below are in
 The original [fixed-tolerance tails](lean.md) can give smaller
 exceptional sets than the new time bound for errors of order
 $\epsilon\log x$ with fixed $\epsilon>0$. The gain here is that
-the relative tolerance vanishes at a power rate.
+the relative tolerance vanishes at a power rate. The proof chooses
+$k=2j+1$ with $j\ge4$, so the time threshold has exponent at least
+$8/9$ on $\log x$. The prefix argument uses
+$\eta=\min(1,\delta)/4$, also giving a width exponent at least
+$3/4$ in $n$. Neither result asserts rarity on a square-root scale.
+The Gaussian results for a selected policy concern a different time
+and a different leading constant.
 
 ## Proof
 
@@ -48,8 +54,15 @@ the relative tolerance vanishes at a power rate.
    [Rejoin.bias](../../Bounds/RejoinRate.lean), a bound
    $|\mathbb E Z_m|\le K m^{1-\delta}$ on the centered increment
    $Z_m=A_{i+m}(d+2^iX)-A_i(d)-\mu m$ after every fixed past.
-   The comparison requires no uniform constant bound for every
-   individual lower-tail probability.
+   At $i=d=0$ this yields a rate for $\mathbb E A_m/m$, which
+   quantifies approximation of $\mu$ by a finite computation.
+   For the concentration argument, the unconditional mean alone
+   does not control the sign of the drift after revealing earlier
+   blocks. It is the **uniform conditional mean** in
+   [the return argument](return.md) that controls the linear term
+   at every subsequent block, including for negative tilt. There
+   is no need for constant-factor comparison of individual
+   lower-tail probabilities.
 2. Choose the largest $m=2^a$ with $m^4\le n$ and let
    $v=\max(1/2,2^{-\delta})^a$, so $vm\ge1$ and
    $vn^\eta\le2$ for some fixed $\eta>0$. For $t=\pm v/m$,
@@ -102,3 +115,45 @@ The conditional concentration transfer from `BiasRate` to `restart_tail`
 uses only the three standard axioms. The three unconditional results
 above report those plus `Lean.ofReduceBool` and `Lean.trustCompiler`,
 including the dependencies of the finite reachability certificates.
+
+## Moments and the mean of the optimal time
+
+The preceding exceptional-set estimate combines with the uniform
+quadratic bound. Write
+$$
+ R_k(x)=\frac{|\tau(x)-s_*\log x|}{(\log x)^{1-1/k}}
+ \quad(x>1),\qquad R_k(1)=0,
+$$
+and average on $1,\ldots,N$. All bounds below hold for sufficiently
+large $N$.
+
+- [tau_exponential](../../Bounds/BasinBiasExp.lean) supplies fixed
+  $k,c,C>0$ with $k$ integral and
+  $\mathbb E\exp(c\,R_k(X)^{1/(k+1)})\le C$. On the good set
+  $R_k$ is bounded by the threshold constant. On the exceptional set,
+  the quadratic theorem gives
+  $R_k(x)\le D(\log x)^{1+1/k}$. Raising to the power $1/(k+1)$
+  makes the resulting exponential affordable at the exceptional-set
+  rate.
+- [ratio_moments](../../Bounds/BasinBiasMoments.lean) gives
+  $\mathbb E R_k(X)^p\le C ((k+1)p)!\,c^{-(k+1)p}$
+  simultaneously for all integers $p\ge0$. This follows by keeping a
+  single term of the exponential series.
+- In the same file, **tau_moments** proves for every fixed integer
+  $p\ge 1$ that
+  $$
+    \mathbb E|\tau(X)-s_*\log N|^p
+        \ll_p (\log N)^{p(1-1/k)}.
+  $$
+  Moving the center costs bounded moments since
+  $\mathbb E(\log N-\log X)^p\le2^{p+1}p!$, by summing
+  $\sqrt{N/x}$.
+  In particular **tau_expectation** proves
+  $\mathbb E\tau(X)=s_*\log N+O((\log N)^{1-1/k})$.
+
+These are consequences for the globally shortest path length.
+The proof uses the conditional first moment for the finite-halving
+optimization via the entire time-window transfer above. A rate for the
+mean up count at a fixed horizon would not justify substituting the
+random final number of halvings into that mean. The moment results
+report the same standard and native axioms as **tau_rate**.
