@@ -173,6 +173,17 @@ run_cmd do
       (``Bounds.Progression.frontier,true),
       (``Bounds.Progression.constrained,true),
       (``Bounds.Progression.sublinear_explicit,true),
+      (``Bounds.Roth.index,false),
+      (``Bounds.Roth.strong,false),
+      (``Bounds.Roth.gap,false),
+      (``Bounds.Roth.separate,false),
+      (``Bounds.Roth.splits,false),
+      (``Bounds.Roth.expansion,false),
+      (``Bounds.Roth.auxiliary,false),
+      (``Bounds.Ridout.multiplicity,false),
+      (``Bounds.Entropy.Padic.bound,false),
+      (``Bounds.Progression.intervals,true),
+      (``Bounds.Progression.dyadic,true),
       (``Bounds.Compression.eliminate,false), (``Bounds.Compression.modular_count,false),
       (``Bounds.Compression.few_scales,false), (``Bounds.sparseBlocks,true),
       (``Bounds.runs_of_sparse,false), (``Bounds.subquadratic_of_sparse,true), (``Bounds.tau_subquadratic,true),
@@ -492,3 +503,20 @@ example : ∃ C : ℕ, ∀ L x y, 0 < x → y%3 ≠ 0 →
 #print axioms Bounds.Progression.frontier
 #print axioms Bounds.Progression.constrained
 #print axioms Bounds.Progression.sublinear_explicit
+
+#check Bounds.Roth.index
+#print Bounds.Roth.Index
+#check Bounds.Roth.gap
+#check Bounds.Progression.intervals
+#check Bounds.Entropy.Padic.bound
+#print axioms Bounds.Roth.index
+#print axioms Bounds.Roth.strong
+#print axioms Bounds.Roth.gap
+#print axioms Bounds.Roth.separate
+#print axioms Bounds.Roth.splits
+#print axioms Bounds.Roth.expansion
+#print axioms Bounds.Roth.auxiliary
+#print axioms Bounds.Ridout.multiplicity
+#print axioms Bounds.Entropy.Padic.bound
+#print axioms Bounds.Progression.intervals
+#print axioms Bounds.Progression.dyadic

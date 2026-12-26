@@ -1,4 +1,6 @@
 import Bounds.Descent
+import Bounds.Intervals
+import Bounds.EntropyPadic
 import Bounds.ProgressionCaps
 import Bounds.VariableLower
 import Bounds.RidoutUniCard
