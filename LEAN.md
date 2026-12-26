@@ -9,6 +9,7 @@ artifacts. Set `RELAXED_COLLATZ_UPSTREAM` to the checkout root, then run here
 
 ```sh
 sh setup-lean.sh
+sh lean-certificates.sh
 lake --no-cache build
 ```
 
