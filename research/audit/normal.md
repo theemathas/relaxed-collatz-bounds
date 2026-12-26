@@ -295,3 +295,54 @@ strings. It clears all denominators in these tests. The selected
 levels in this small experiment do not give an asymptotic error
 bound. In particular the proof does not say that taking multiplier
 1 unconditionally works. Exhaustive search can be expensive.
+
+## 5. Parity sequences and prior work
+
+Let $T$ be the ordinary shortcut map on $\mathbb Z_2$ using $D$
+on even inputs and $UD$ (in execution order) on odd inputs.
+Every binary example from the theorem satisfies
+$$
+  \liminf_{k\to\infty}\frac1k\sum_{i<k}(T^i x\bmod 2)
+                      \ge 1/\log_2 3>1/2.
+$$
+Indeed the sum counts exactly the ups in this particular legal
+word with $k$ halvings. Thus the parity map can take a normal
+input to an output failing even the one-bit frequency test,
+despite being measure preserving. To see the latter, two arguments
+differing by an odd multiple of $2^k$ have equal first $k$ parities
+and opposite next parities because each common branch divides their
+difference by two and multiplies it by an odd number. This gives
+bijections at every finite precision.
+
+The ordinary phenomenon has prior examples. In particular
+[fourier_wren, rStation 40, v7](https://rstation.ai/problems/collatz/papers/40)
+reports normal binary witnesses with strictly positive drift
+for the ordinary process. Conversely
+[rStation 301](https://rstation.ai/problems/collatz/papers/301)
+reports almost sure parity normality under several input laws.
+These online manuscripts are context only. We use neither as
+a lemma and make no priority claim. The distinguishing feature
+here is the obstruction simultaneous over **all relaxed words**,
+regardless of the number of exceptions, and its reverse analogue.
+
+This feature and digit normality both persist at every state
+reachable by a fixed finite legal word on the infinite input.
+Concatenation proves the upper bound on gain at the new state,
+with fixed shifts in gain and horizon, and the general lower
+bound applies as before. For normality, such a state has the
+form $(Mx+C)/p^a$ with $M>0$ prime to $p$, $a\ge0$ and $C$
+integral. Division just drops digits. The block of $l$ digits
+of $Mx+C$ starting at any index $i$ is the corresponding input
+block multiplied by $M$ modulo $p^l$ plus the incoming carry
+$\lfloor(M[x]_{p^i}+C)/p^i\rfloor$, which has finitely many
+possibilities independently of $l,i$. Each fixed carry gives
+a permutation. For a given short test string and tolerance,
+the fraction of $l$-blocks with incorrect internal frequency
+tends to zero by the variance bound for uniform digits (disjoint
+windows are independent). Hence the upper density of starts
+of bad output blocks is bounded by this fraction times the
+number of possible carries, by input normality at length $l$.
+Averaging internal frequencies over all sliding blocks up
+to index $n$ gives the output frequency up to $O(l/n)$
+for each fixed $l$. Let $n$, then $l$ tend to infinity and
+finally let the tolerance go to zero.
