@@ -53,6 +53,8 @@ run_cmd do
       (``Bounds.Inverse.descent,false), (``Bounds.Inverse.check_sound,false),
       (``Bounds.Inverse.cover_sound,false), (``Bounds.Inverse.loc,true),
       (``Bounds.Inverse.rep,true), (``Bounds.Inverse.quadratic,true),
+      (``Bounds.Signed.translate,false), (``Bounds.Signed.denseClasses,false),
+      (``Bounds.Signed.criterion,true), (``Bounds.Signed.reach_iff,true),
       (``Bounds.all_pairs_quadratic,true), (``Bounds.tau_quadratic,true)] do
     let axioms ← Lean.collectAxioms name
     let unexpected := axioms.filter fun a =>
@@ -104,3 +106,16 @@ example : ∃ C : ℕ, ∀ x y : ℕ, 0 < x → 0 < y → Nat.Coprime y 3 →
     Nat.prime_three.coprime_iff_not_dvd.mp hy.symm (Nat.dvd_of_mod_eq_zero p)
   obtain ⟨a,b,p,hh⟩ := h x y hx hu
   exact ⟨a+b,hh,runs_steps p hx⟩
+
+#print Bounds.Signed.Path
+#print Bounds.Signed.Orbit
+#check Bounds.Signed.reach_iff
+#print axioms Bounds.Signed.translate
+#print axioms Bounds.Signed.denseClasses
+#print axioms Bounds.Signed.criterion
+#print axioms Bounds.Signed.reach_iff
+
+example (c x y : ℤ) (hc : c.natAbs.Coprime 6) (hx : 0 < x) (hx' : 0 < 2*x+c)
+    (hy : 0 < y) (hu : ¬3 ∣ y) :
+    Bounds.Signed.Path c x y ↔ ∃ a b : ℕ, c ∣ 2^b*y - 3^a*x :=
+  Bounds.Signed.reach_iff hc hx hx' hy hu

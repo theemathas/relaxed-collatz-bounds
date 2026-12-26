@@ -229,3 +229,27 @@ The audit checks an equivalent statement in terms of individual edges.
 These proofs give quadratic bounds, with no use of the external interpolation
 or probabilistic arguments. The only additional native Boolean decisions
 for this extension are those in InvVerified and InvCover listed above.
+
+## Signed constants
+
+[Signed](Bounds/Signed.lean) proves the qualitative part of
+[the signed extension](research/reverse/universal.md). For any signed
+integer $c$ coprime to 6, positive integers $x,y$ with $2x+c>0$
+and $3\nmid y$, a path through positive integers from $x$ to $y$
+using exact halving and $t\mapsto3t+c$ exists if and only if
+$c\mid 2^b y-3^a x$ for some $a,b\ge0$. This is
+`Bounds.Signed.reach_iff`. The divisibility condition applies even
+to nonunits modulo $|c|$.
+
+* [Congruence](Bounds/Congruence.lean) proves density of the ratios
+  in any specified pair of exponent classes on the range above 1,
+  using a first crossing and the upstream unrestricted density result.
+* [SignedLift](Bounds/SignedLift.lean) lifts the prescribed-counts
+  criterion by solving the source congruence one bit at a time.
+  The terminal translation then follows by coprimality. Positivity
+  of intermediate states follows from the target for $c<0$, and from
+  the source for $c>0$.
+
+This qualitative proof adds no native computation. It uses the upstream
+verified window criterion. The signed quantitative estimates remain
+outside Lean.
