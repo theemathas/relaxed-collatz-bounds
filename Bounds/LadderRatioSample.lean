@@ -14,14 +14,15 @@ divisor inherits both features and evaluates very close to zero.
 namespace Bounds.Ratio
 open Polynomial
 
-theorem extract {N L H K d P Q E : ℕ} {r : ℚ} {T : ℕ}
+theorem common_polynomial {N L H K d P Q : ℕ} {r : ℚ} {T : ℕ}
     (hr : 1 ≤ r) (hr' : r ≤ 3) (hT : 1 ≤ T) (hT' : T ≤ 2^(2*L))
     (hK : 2*K+2 ≤ N) (hd : d ≤ K) (hN : N ≤ L)
     (hP : 10*L ≤ P*d) (hQ : 10*L ≤ Q*K) (hQ' : Q ≤ P)
-    (hE : P + 10*N + E*d + 10 ≤ H)
+    (hE : P + 3*N + 2 ≤ H)
     (hW : ∀ i : Fin N, ∃ y : ℤ, 2^H * |(T:ℚ)*r^i.val - (y:ℚ)| ≤ 1) :
-    ∃ p : ℤ[X], Small p (2*K+Q) ∧ Irreducible (rat p) ∧
-      0 < p.natDegree ∧ p.natDegree ≤ d ∧ (2:ℚ)^E * |eval r (rat p)| < 1 := by
+    ∃ (p B : ℤ[X]) (W : ℕ → ℤ),
+      p ≠ 0 ∧ p.natDegree ≤ d ∧ p ∣ B ∧ B ≠ 0 ∧ B.natDegree ≤ K ∧ Small B (Q-2) ∧
+      (∀ f, f ∣ B → Small f (2*K+Q)) ∧ Approx W T r H N ∧ readAt W 0 (rat p) = 0 := by
   choose y hy using hW
   let W := fun i : ℕ => if hi : i < N then y ⟨i,hi⟩ else 0
   have hap : Approx W T r H N := by
@@ -53,6 +54,18 @@ theorem extract {N L H K d P Q E : ℕ} {r : ℚ} {T : ℕ}
   have small_factor (f : ℤ[X]) (hf : f ∣ B) : Small f (2*K+Q) := by
     have h' := hQB.factor hB (K:=K+1) (by omega) hf
     rwa [show K+1+(K+1+(Q-2))=2*K+Q by omega] at h'
+  exact ⟨p,B,W,hp,hdeg,hp₂,hB,hdB,hQB,small_factor,hap,hpr⟩
+
+theorem extract {N L H K d P Q E : ℕ} {r : ℚ} {T : ℕ}
+    (hr : 1 ≤ r) (hr' : r ≤ 3) (hT : 1 ≤ T) (hT' : T ≤ 2^(2*L))
+    (hK : 2*K+2 ≤ N) (hd : d ≤ K) (hN : N ≤ L)
+    (hP : 10*L ≤ P*d) (hQ : 10*L ≤ Q*K) (hQ' : Q ≤ P)
+    (hE : P + 10*N + E*d + 10 ≤ H)
+    (hW : ∀ i : Fin N, ∃ y : ℤ, 2^H * |(T:ℚ)*r^i.val - (y:ℚ)| ≤ 1) :
+    ∃ p : ℤ[X], Small p (2*K+Q) ∧ Irreducible (rat p) ∧
+      0 < p.natDegree ∧ p.natDegree ≤ d ∧ (2:ℚ)^E * |eval r (rat p)| < 1 := by
+  obtain ⟨p,B,W,hp,hdeg,hp₂,_,_,_,small_factor,hap,hpr⟩ :=
+    common_polynomial hr hr' hT hT' hK hd hN hP hQ hQ' (by omega) hW
   have he : 2*K+Q + N + E*p.natDegree < H := by
     have := Nat.mul_le_mul_left E hdeg
     omega
