@@ -39,7 +39,7 @@ private theorem det_eval {n H B : ℕ} (A : Matrix (Fin n) (Fin n) ℚ) (hn : 0 
   · rw [show U i = A i from Matrix.updateRow_ne hi]
     exact h i j
 
-private theorem eval_col {m n a : ℕ} (ha : m+n ≤ a) {p : ℚ[X]} (hd : p.natDegree ≤ n) (k : Fin m)
+theorem eval_col {m n a : ℕ} (ha : m+n ≤ a) {p : ℚ[X]} (hd : p.natDegree ≤ n) (k : Fin m)
     (x : ℚ) :
     (∑ i : Fin a, x^i.val *
       (if i.val ∈ Set.Icc k.val (k.val+n) then p.coeff (i.val-k.val) else 0)) =
@@ -60,7 +60,7 @@ private theorem eval_col {m n a : ℕ} (ha : m+n ≤ a) {p : ℚ[X]} (hd : p.nat
     · simp [hl,hu,coeff_eq_zero_of_natDegree_lt (p:=p) (n:=i.val-k.val) (by omega)]
   · simp [hl]
 
-private theorem small_col {m n E d a : ℕ} (ha : m+n ≤ a) {x : ℚ} {p : ℚ[X]} (hd : p.natDegree ≤ n)
+theorem small_col {m n E d a : ℕ} (ha : m+n ≤ a) {x : ℚ} {p : ℚ[X]} (hd : p.natDegree ≤ n)
     (k : Fin m) (hm : m ≤ d) (hx : |x| ≤ 4) (he : (2:ℚ)^E * |eval x p| < 1) :
     (2:ℚ)^E * |∑ i : Fin a, x^i.val *
       (if i.val ∈ Set.Icc k.val (k.val+n) then p.coeff (i.val-k.val) else 0)| ≤ 2^(2*d) := by

@@ -22,7 +22,7 @@ theorem Small.cast {p : ℤ[X]} {H : ℕ} (h : Small p H) (i : ℕ) :
   rw [coeff_rat]
   exact_mod_cast h i
 
-private theorem measure {p : ℤ[X]} {K H : ℕ} (hd : p.natDegree < K) (hp : Small p H) :
+theorem measure {p : ℤ[X]} {K H : ℕ} (hd : p.natDegree < K) (hp : Small p H) :
     (p.map (Int.castRingHom ℂ)).mahlerMeasure ≤ (2:ℝ)^(K+H) := by
   apply le_trans (mahlerMeasure_le_sum_norm_coeff _)
   rw [Polynomial.sum_over_range' _ (by simp) K (by

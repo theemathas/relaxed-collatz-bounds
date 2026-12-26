@@ -14,13 +14,13 @@ structure Tiny (H d E : ℕ) (x : ℚ) (p : ℤ[X]) : Prop where
 
 variable {H d E : ℕ} {x : ℚ} {p q : ℤ[X]}
 
-private noncomputable def dilate (p : ℤ[X]) (a : ℤ) : ℤ[X] := p.comp (C a * X)
+noncomputable def dilate (p : ℤ[X]) (a : ℤ) : ℤ[X] := p.comp (C a * X)
 
-private theorem rat_dilate (p : ℤ[X]) (a : ℤ) :
+theorem rat_dilate (p : ℤ[X]) (a : ℤ) :
     rat (dilate p a) = (rat p).comp (C (a:ℚ) * X) := by
   simp [rat, dilate, map_comp]
 
-private theorem Tiny.expand {a : ℤ} (h : Tiny H d E (a*x) p) (ha : a ≠ 0)
+theorem Tiny.expand {a : ℤ} (h : Tiny H d E (a*x) p) (ha : a ≠ 0)
     (ha' : |a| ≤ 4) : Tiny (H+2*d) d E x (dilate p a) := by
   have hd : (dilate p a).natDegree = p.natDegree := by
     rw [dilate, natDegree_comp, natDegree_C_mul_X a ha, mul_one]
@@ -55,7 +55,7 @@ private theorem proportional (hp : Tiny H d E x p) (hq : Tiny H d E x q)
   refine ⟨c,hc.ne_zero,fun i => ?_⟩
   simpa only [coeff_mul_C,coeff_rat] using congrArg (fun f : ℚ[X] => f.coeff i) hu
 
-private theorem Tiny.constant (hp : Tiny H d E x p) (hx : 1 ≤ x) : p.coeff 0 ≠ 0 := by
+theorem Tiny.constant (hp : Tiny H d E x p) (hx : 1 ≤ x) : p.coeff 0 ≠ 0 := by
   intro he
   have hxdiv : X ∣ rat p := X_dvd_iff.mpr (by simp [he])
   obtain ⟨u,hu⟩ := ((hp.irr.dvd_iff.mp hxdiv).resolve_left not_isUnit_X).symm
@@ -93,13 +93,15 @@ private theorem step {y : ℚ} {a : ℤ} (hp : Tiny H d E x p) (hq : Tiny H d E 
   exact eq
 
 /-- Iteration of the comparison. The numerator is an odd integer. -/
-private theorem propagate {r : ℕ → ℚ} {k : ℕ}
+private theorem propagate {P : ℚ → ℤ[X] → Prop} {r : ℕ → ℚ} {k : ℕ}
     (hr : ∀ i, 1 ≤ r i ∧ r i ≤ 3)
     (hs : ∀ i, ∃ a : ℤ, (a = 1 ∨ a = 3) ∧ r (i+1) = a*(r i/2))
-    (hE : (4*d+(H+2*d))*(2*d) < E)
-    (hp : Tiny H d E (r 0) p)
-    (hh : ∀ i, i ≤ k → ∃ f, Tiny H d E (r i) f) :
-    ∃ (q : ℤ[X]) (A : ℤ) (c : ℚ), Tiny H d E (r k) q ∧ IsCoprime (2:ℤ) A ∧ c ≠ 0 ∧
+    (hstep : ∀ {x y : ℚ} {a : ℤ} {p q : ℤ[X]}, P x p → P y q →
+      1 ≤ x → x ≤ 3 → y = a*(x/2) → a ≠ 0 → |a| ≤ 4 →
+      ∃ c : ℚ, c ≠ 0 ∧ ∀ i, (p.coeff i:ℚ) * 2^i * c = (q.coeff i:ℚ) * (a:ℚ)^i)
+    (hp : P (r 0) p)
+    (hh : ∀ i, i ≤ k → ∃ f, P (r i) f) :
+    ∃ (q : ℤ[X]) (A : ℤ) (c : ℚ), P (r k) q ∧ IsCoprime (2:ℤ) A ∧ c ≠ 0 ∧
       ∀ i, (p.coeff i:ℚ) * 2^(k*i) * c = (q.coeff i:ℚ) * (A:ℚ)^i := by
   induction k with
   | zero => exact ⟨p,1,1,hp,isCoprime_one_right,one_ne_zero,by simp⟩
@@ -107,8 +109,8 @@ private theorem propagate {r : ℕ → ℚ} {k : ℕ}
     obtain ⟨q,A,c,hq,hA,hc,eq⟩ := ih (fun i hi => hh i (by omega))
     obtain ⟨u,hu⟩ := hh _ le_rfl
     obtain ⟨a,ha,ea⟩ := hs k
-    obtain ⟨b,hb,eq'⟩ := step hq hu (hr k).1 (hr k).2 ea (by omega)
-      (by rcases ha with rfl|rfl <;> decide) hE
+    obtain ⟨b,hb,eq'⟩ := hstep hq hu (hr k).1 (hr k).2 ea (by omega)
+      (by rcases ha with rfl|rfl <;> decide)
     have ha2 : IsCoprime (2:ℤ) a := by
       rcases ha with rfl|rfl
       · exact isCoprime_one_right
@@ -122,14 +124,19 @@ private theorem propagate {r : ℕ → ℚ} {k : ℕ}
 
 /-- The dyadic growth in the nonconstant coefficient cannot persist for
 more than twice the height in bits. -/
-theorem avoid {r : ℕ → ℚ} {k : ℕ}
+theorem avoid_of_step {P : ℚ → ℤ[X] → Prop} {r : ℕ → ℚ} {k : ℕ}
     (hr : ∀ i, 1 ≤ r i ∧ r i ≤ 3)
     (hs : ∀ i, ∃ a : ℤ, (a = 1 ∨ a = 3) ∧ r (i+1) = a*(r i/2))
-    (hE : (4*d+(H+2*d))*(2*d) < E) (hk : 2*H < k) :
-    ∃ i ≤ k, ¬ ∃ p, Tiny H d E (r i) p := by
+    (hbound : ∀ {x p}, P x p → Tiny H d 0 x p)
+    (hstep : ∀ {x y : ℚ} {a : ℤ} {p q : ℤ[X]}, P x p → P y q →
+      1 ≤ x → x ≤ 3 → y = a*(x/2) → a ≠ 0 → |a| ≤ 4 →
+      ∃ c : ℚ, c ≠ 0 ∧ ∀ i, (p.coeff i:ℚ) * 2^i * c = (q.coeff i:ℚ) * (a:ℚ)^i) (hk : 2*H < k) :
+    ∃ i ≤ k, ¬ ∃ p, P (r i) p := by
   by_contra! hh
   obtain ⟨p,hp⟩ := hh _ (Nat.zero_le _)
-  obtain ⟨q,A,c,hq,hA,hc,eq⟩ := propagate hr hs hE hp hh
+  obtain ⟨q,A,c,hq,hA,hc,eq⟩ := propagate hr hs hstep hp hh
+  have hp := hbound hp
+  have hq := hbound hq
   have hc0 : (p.coeff 0:ℚ) * c = q.coeff 0 := by simpa using eq 0
   let j := p.natDegree
   have hj : 0 < j := hp.pos
@@ -158,5 +165,17 @@ theorem avoid {r : ℕ → ℚ} {k : ℕ}
     (lt_of_lt_of_le hk (Nat.le_mul_of_pos_right k hj))).not_ge
   rw [two_mul, pow_add]
   exact he'.trans (mul_le_mul (hq.small j) (hp.small 0) (by positivity) (by positivity))
+
+theorem avoid {r : ℕ → ℚ} {k : ℕ}
+    (hr : ∀ i, 1 ≤ r i ∧ r i ≤ 3)
+    (hs : ∀ i, ∃ a : ℤ, (a = 1 ∨ a = 3) ∧ r (i+1) = a*(r i/2))
+    (hE : (4*d+(H+2*d))*(2*d) < E) (hk : 2*H < k) :
+    ∃ i ≤ k, ¬ ∃ p, Tiny H d E (r i) p := by
+  refine avoid_of_step (d:=d) hr hs (fun {x p} h => ?_) (fun hp hq hx hx' hy ha ha' =>
+    step hp hq hx hx' hy ha ha' hE) hk
+  refine ⟨h.small,h.irr,h.pos,h.deg,?_⟩
+  apply lt_of_le_of_lt _ h.value
+  exact mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (by norm_num) (Nat.zero_le _))
+    (abs_nonneg _)
 
 end Bounds.Ratio
