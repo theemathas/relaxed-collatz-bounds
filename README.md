@@ -9,13 +9,19 @@ $\tau(n)=d(n,1)$.
 We have neither a proof nor a counterexample. Let
 $L=\log_2\max(n,w)$, with $3\nmid w$.
 
-| Status | Result | Start here |
+## Lean results
+
+| Topic | Statement | Proof guide |
 |---|---|---|
-| Lean 4.28.0 | $d(n,w)\le C(\lfloor\log_2 n\rfloor^2+\lfloor\log_2 w\rfloor^2)$ | [Build, declarations and trust](LEAN.md) |
-| Lean 4.28.0 | An equivalent extremal growth problem for uniform logarithmic cost | [Safety test](research/recurrence/safety.md) |
-| Manuscript | $d(n,w)=O(L^2\ln\ln L/\ln L)$ for large $L$ | [Interpolation](research/recurrence/ladder.md), [improvement](research/recurrence/moment.md), [reverse](research/reverse/proof.md) |
-| Manuscripts | Optimal speeds in natural density and the effect of exceptions | [Forward](research/speed/proof.md), [reverse](research/reverse/speed.md), [sparse budgets](research/recurrence/README.md) |
-| Lean qualitative, manuscript quantitative | Signed $3x+c$ for $c$ prime to six | [Orbit criterion](research/reverse/universal.md) |
+| Worst case | $d(n,w)=O(L^2/\ln L)$ as $L\to\infty$. Also for each fixed signed constant in $3x+c$ on reachable positive pairs | [Interpolation](research/recurrence/lean-ladder.md), [build and trust](LEAN.md) |
+| Typical time | $\tau(n)=s\ln n+O((\ln n)^{1-\delta})$ in natural density, $4.425<s<5.488$, with $\delta>0$ | [Speed](research/speed/lean.md), [rate](research/speed/tau-rate.md), [numerical bound](research/speed/canonical-lean.md) |
+| Exception budgets | A limiting curve for positive logarithmic caps and matching square-root savings for divergent sublogarithmic caps | [Prices](research/speed/price-lean.md), [changing budgets](research/recurrence/variable-lean.md) |
+| Extreme inputs | $\tau(n)>6.7779\ln n$ infinitely often. Growth profiles at prescribed halving counts classified up to bounded error | [Slow lifts](research/speed/progression-lean.md), [profiles](research/speed/profiles.md) |
+| Ordinary motion | Quantitative natural-density first passage, invariant sets and Gaussian limits. The density of the basin of 1 exists, with unknown value | [Visits](research/audit/ordinary-lean.md), [basins](research/speed/basin-lean.md), [clocks](research/recurrence/clock-lean.md) |
+
+See the [Lean research handoff](research/SESSION2.md) for precise
+quantifiers, links to declarations, and open questions. Most constants
+are large or unspecified. All counts charge both operations.
 
 The proofs use the [external relaxed Collatz project at revision c647b37](https://github.com/Leeham06972452/relaxed-collatz-conjecture/tree/c647b37ea852839c70535d32f80eba1755bf1cbe).
 The Lean development uses native evaluation for finite checks.

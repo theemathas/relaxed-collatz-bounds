@@ -1,6 +1,11 @@
 # Research handoff, 26 December 2026
 
-## What is established at which level
+**Start with the [current handoff and Lean results](SESSION2.md).**
+The original handoff below describes the first session, ending at
+`d8c6ea60cdfcc4ea44dc1422e0b8a3d9539bb108`. Several of the upper
+bounds, formalization statuses and next steps have since changed.
+
+## Status at the end of the first session
 
 The uniform logarithmic question remains open in this project.
 The strongest **Lean-checked upper bound** is quadratic in bit length.
