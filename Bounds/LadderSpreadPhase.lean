@@ -50,7 +50,7 @@ theorem phase_conj (x : ℚ) : (starRingEnd ℂ) (phase x) = phase (-x) := by
 @[simp] theorem norm_phase (x : ℚ) : ‖phase x‖ = 1 :=
   Complex.norm_exp_I_mul_ofReal _
 
-private theorem phase_lower (x : ℚ) :
+theorem phase_lower (x : ℚ) :
     4 * (|x - (round x:ℚ)|:ℝ) ≤ ‖phase x - 1‖ := by
   rw [← phase_sub_int x (round x),phase,Complex.norm_exp_I_mul_ofReal_sub_one,
     Real.norm_eq_abs,abs_mul,abs_of_pos (by norm_num : (0:ℝ) < 2)]
