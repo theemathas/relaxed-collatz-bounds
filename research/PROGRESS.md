@@ -137,3 +137,11 @@ Lean theorems toward the second session's results.
   coefficient holes and controlling clustered roots. Lean checked
   separate Wronskian and resultant lemmas. The parameter loss remains
   too large for a uniform improvement.
+* 08:00–08:30. Proved a fixed-degree gap on selected scales, the
+  weighted worst-case frontier, the uniform variable-budget lower
+  bound, a two-adic interpolation estimate and sparse grid obstructions.
+* 08:30–09:00. Completed the variable-degree Roth index and separation
+  at all large scales, hence the frontier in every sufficiently long
+  interval. Proved variable-budget upper bounds and a finite comparison
+  recovering all cap thresholds on random lifts. Compiled the ordinary
+  Collatz equivalence. Added a tensor obstruction.
