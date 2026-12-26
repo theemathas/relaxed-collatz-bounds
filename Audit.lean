@@ -133,6 +133,13 @@ run_cmd do
       (``Bounds.Budget.limit_zero,false),
       (``Bounds.Budget.speed_tails,true),
       (``Bounds.Budget.typical,true),
+      (``Bounds.Coupling.variation,false),
+      (``Bounds.Coupling.family,false),
+      (``Bounds.Single.finite,false),
+      (``Bounds.Single.gap_rate,false),
+      (``Bounds.Aggregate.gain,false),
+      (``Bounds.Budget.orders,false),
+      (``Bounds.Single.hard_upper,true),
       (``Bounds.Compression.eliminate,false), (``Bounds.Compression.modular_count,false),
       (``Bounds.Compression.few_scales,false), (``Bounds.sparseBlocks,true),
       (``Bounds.runs_of_sparse,false), (``Bounds.subquadratic_of_sparse,true), (``Bounds.tau_subquadratic,true),
@@ -402,3 +409,12 @@ example : ∃ C : ℕ, ∀ L x y, 0 < x → y%3 ≠ 0 →
 #print axioms Bounds.Budget.limit_zero
 #print axioms Bounds.Budget.speed_tails
 #print axioms Bounds.Budget.typical
+
+#check Bounds.Budget.orders
+#print axioms Bounds.Coupling.variation
+#print axioms Bounds.Coupling.family
+#print axioms Bounds.Single.finite
+#print axioms Bounds.Single.gap_rate
+#print axioms Bounds.Aggregate.gain
+#print axioms Bounds.Budget.orders
+#print axioms Bounds.Single.hard_upper
