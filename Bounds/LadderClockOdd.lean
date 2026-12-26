@@ -59,9 +59,9 @@ theorem advance :
   change fail (price N u) z N ≤ fail (price M v) z M+2*exp (-u)+B/(d:ℝ)^3 at hfail
   linarith only [hfail,spend hv,hr]
 
-theorem odd (h : Resample.OddPower (Density.benchmark+1)) :
+private theorem core (h : Resample.OddPower (Density.benchmark+1)) :
     ∃ U a A : ℝ, 1 ≤ U ∧ 0<a ∧ 0<A ∧ ∀ (N z : ℕ) (u:ℝ), U ≤ u →
-      fail (price N u) z N ≤ A*exp (-a*z)+4*exp (-u)+A/u^3 := by
+      fail (price N u) z N ≤ A*exp (-a*z)+4*exp (-u)+min (A/u^3) (A/log N) := by
   obtain ⟨a,K,ha,hK,hp⟩ := h
   obtain ⟨U,B,hU,hB,hstep⟩ := advance
   have hi : 0 < U := by linarith only [hU]
@@ -95,6 +95,8 @@ theorem odd (h : Resample.OddPower (Density.benchmark+1)) :
   have ht := hi.trans_le hu
   have h₁ : K*exp (-a*z) ≤ (K+B)*exp (-a*z) :=
     mul_le_mul_of_nonneg_right (le_add_of_nonneg_right hB.le) (exp_pos _).le
+
+  have hl := log_nat_nonneg N
   rcases le_total u (log N) with h₂|h₂
   · have hn := ht.trans_le h₂
     have h₃ : B/(u^2*log N) ≤ (K+B)/u^3 := by
@@ -102,9 +104,31 @@ theorem odd (h : Resample.OddPower (Density.benchmark+1)) :
       apply (div_le_div_iff₀ (by positivity) (by positivity)).mpr
       exact mul_le_mul (le_add_of_nonneg_left hK.le)
         (mul_le_mul_of_nonneg_left h₂ (sq_nonneg _)) (by positivity) (by positivity)
-    linarith only [induction_bound N z u hu h₂,h₁,h₃,show 0 ≤ B/(log N)^3 by positivity]
+    have h₄ : B/(u^2*log N) ≤ (K+B)/log N := by
+      have hu' : 1 ≤ u := by linarith only [hU,hu]
+      rw [←div_div]
+      apply div_le_div_of_nonneg_right _ hl
+      exact (div_le_self hB.le (one_le_pow₀ hu')).trans (le_add_of_nonneg_left hK.le)
+    linarith only [induction_bound N z u hu h₂,h₁,le_min h₃ h₄,
+      show 0 ≤ B/(log N)^3 by positivity]
   exact (hterminal N z u (by linarith only [ht,h₂])).trans (h₁.trans
-    ((le_add_of_nonneg_right (by positivity)).trans (le_add_of_nonneg_right (by positivity))))
+    ((le_add_of_nonneg_right (by positivity)).trans (le_add_of_nonneg_right
+      (le_min (by positivity) (by positivity)))))
+
+theorem odd (h : Resample.OddPower (Density.benchmark+1)) :
+    ∃ U a A : ℝ, 1 ≤ U ∧ 0<a ∧ 0<A ∧ ∀ (N z : ℕ) (u:ℝ), U ≤ u →
+      fail (price N u) z N ≤ A*exp (-a*z)+4*exp (-u)+A/u^3 := by
+  obtain ⟨U,a,A,hU,ha,hA,hh⟩ := core h
+  exact ⟨U,a,A,hU,ha,hA,fun N z u hu =>
+    (hh N z u hu).trans (add_le_add_right (min_le_left _ _) _)⟩
+
+theorem odd_log (h : Resample.OddPower (Density.benchmark+1)) :
+    ∃ U a A : ℝ, 1 ≤ U ∧ 0<a ∧ 0<A ∧ ∀ (N z : ℕ) (u:ℝ), U ≤ u →
+      fail (price N u) z N ≤ A*exp (-a*z)+4*exp (-u)+A/log N := by
+  obtain ⟨U,a,A,hU,ha,hA,hh⟩ := core h
+  exact ⟨U,a,A,hU,ha,hA,fun N z u hu =>
+    (hh N z u hu).trans (add_le_add_right (min_le_right _ _) _)⟩
 
 #print axioms odd
+#print axioms odd_log
 end Bounds.Clock
