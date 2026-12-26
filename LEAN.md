@@ -120,3 +120,50 @@ $\log x$ using the growth hypothesis, then induct on $x$ as the new bit
 length is at most half the original one above a fixed threshold. The
 equivalence uses upstream reachability for small inputs. No new finite
 checks are needed and neither side is asserted on its own.
+
+## Uniform offset theorem
+
+[Offset](Bounds/Offset.lean) proves `Bounds.offset_bound` from
+[offset.md](research/recurrence/offset.md), including the case of an
+arbitrary rational ceiling $M$ on all ratios attainable with at most $H$
+halvings. Here is the version of the argument used in Lean.
+
+* [Weighted](Bounds/Weighted.lean) and [Double](Bounds/Double.lean)
+  prove a strengthened descent. Charge the halving count $b$ by any
+  nondecreasing $W(b)$ with single-step increments at most one. If the
+  comparison intervals in `Cost.Global` cost at most $C\ge1$ each, then a
+  word of ratio greater than two costs at most $AC$ for an absolute $A$.
+  Thus one can use interval estimates without recording an explicit cover.
+* [Potential](Bounds/Potential.lean) uses $V=R(y+1/2)$. A U leaves it
+  unchanged. A D adds $R/2$ with the pre-step ratio. Let $L$ be a large
+  absolute constant. At level $b<H$, charge the largest $R/M$ among
+  prefixes with $n+6LM\le V\le n+8LM$, or zero if none exist.
+* Induct on $H$. At the first halving budget $c$ attaining ratio at
+  least $M/2$, all potentials are at most $n+(4L+1)M$ by induction and
+  the bound on one D. Start a comparison route there. It cannot more
+  than double its ratio in the remaining budget.
+* [Gap](Bounds/Gap.lean) proves that inside a comparison interval, after
+  the first four levels and with $N$ halvings of precision and budget left,
+  $N^2R/M\le 8LP$ for an absolute $P$. Indeed the integer difference $z$
+  has $M<Rz\le8LM$ and a solution with at most $Pz$ as the **square**
+  of its halving count, by the quadratic theorem and
+  $\lfloor\log_2 z\rfloor^4\le65536z$. A solution in at most $N$ halvings
+  would lift and violate the ratio ceiling.
+* [Window](Bounds/Window.lean) sums this estimate by telescoping
+  $1/N^2\le1/(N-1)-1/N$ for $N>D$. Thus $C=4+D+8LP/D$ works. Choosing
+  $D=16AP+1$, $L=2A(4+D)+30001$ gives $AC\le L$. Ratio doubling must
+  overshoot the remaining budget, so its cost controls the whole charge
+  from $c$ through $H$. This prevents $V$ from exceeding $n+8LM$.
+
+[Additive](Bounds/Additive.lean) then proves `Bounds.tau_from_Q`.
+For $B(n,q)=\lceil\log_2(2\cdot3^qn)\rceil$ and $Q$ the first $q$ at
+which the safety test fails, for every positive $n$,
+$$
+Q+B(n,Q)\le\tau(n)+14,\qquad \tau(n)\le Q+B(n,Q)+C'
+$$
+with one absolute $C'$. The first inequality pads any solution with
+five UDD loops. For the second, at a failure the offset theorem forces
+the maximum ratio at budget $B(n,q)$ to be at least a fixed positive
+multiple of $n$. A maximizing path therefore ends at bounded height
+and uses at most $q+O(1)$ up steps. These results use only the native
+checks disclosed above.

@@ -45,6 +45,10 @@ run_cmd do
       (``Bounds.loop_of_check,true), (``Bounds.replace_of_check,true),
       (``Bounds.descent,true), (``Bounds.quadratic,true),
       (``Bounds.tau_attained,true), (``Bounds.tau_le,true),
+      (``Bounds.uniform_iff_growth,true), (``Bounds.descent_of_growth,false),
+      (``Bounds.safe_iff,false), (``Bounds.Auxiliary.forced_lt,false),
+      (``Bounds.Offset.bound_aux,false), (``Bounds.offset_bound,true),
+      (``Bounds.Q_bound,true), (``Bounds.tau_from_Q,true),
       (``Bounds.tau_quadratic,true)] do
     let axioms ← Lean.collectAxioms name
     let unexpected := axioms.filter fun a =>
@@ -65,3 +69,9 @@ run_cmd do
 
 -- An illustrative computation, outside the proofs.
 #eval Bounds.Auxiliary.forced (2^20-1)
+
+#check Bounds.offset_bound
+#print axioms Bounds.Offset.bound_aux
+#print axioms Bounds.offset_bound
+#check Bounds.tau_from_Q
+#print axioms Bounds.tau_from_Q
