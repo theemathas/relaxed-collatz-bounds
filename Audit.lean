@@ -49,6 +49,7 @@ run_cmd do
       (``Bounds.safe_iff,false), (``Bounds.Auxiliary.forced_lt,false),
       (``Bounds.Offset.bound_aux,false), (``Bounds.offset_bound,true),
       (``Bounds.Q_bound,true), (``Bounds.tau_from_Q,true),
+      (``Bounds.Backward.menus_sound,true), (``Bounds.restart,true),
       (``Bounds.tau_quadratic,true)] do
     let axioms ← Lean.collectAxioms name
     let unexpected := axioms.filter fun a =>
@@ -75,3 +76,8 @@ run_cmd do
 #print axioms Bounds.offset_bound
 #check Bounds.tau_from_Q
 #print axioms Bounds.tau_from_Q
+
+#check Bounds.restart
+#print axioms Bounds.Backward.menus_sound
+#print axioms Bounds.Backward.restart_of_test
+#print axioms Bounds.restart

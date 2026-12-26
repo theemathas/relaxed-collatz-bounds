@@ -78,9 +78,10 @@ on a finite set, so the final constant is existential.
 
 ## Trust and audit
 
-There are three uses of `native_decide` here, in
-[LocalVerified](Bounds/LocalVerified.lean), [Loops](Bounds/Loops.lean)
-and [ReplaceVerified](Bounds/ReplaceVerified.lean). The external library
+There are four uses of `native_decide` here, in
+[LocalVerified](Bounds/LocalVerified.lean), [Loops](Bounds/Loops.lean),
+[ReplaceVerified](Bounds/ReplaceVerified.lean) and
+[Backward](Bounds/Backward.lean). The external library
 also uses it in `RelaxedCollatz.Verified`. This requires trust in Lean's
 native compiler and runtime for closed Boolean decisions. The soundness
 theorems work for arbitrary certificates. They use the already-verified
@@ -167,3 +168,23 @@ the maximum ratio at budget $B(n,q)$ to be at least a fixed positive
 multiple of $n$. A maximizing path therefore ends at bounded height
 and uses at most $q+O(1)$ up steps. These results use only the native
 checks disclosed above.
+
+## The restart lemma
+
+[Backward](Bounds/Backward.lean) separately proves `Bounds.restart`,
+the finite input to [the limiting speed argument](research/speed/proof.md).
+For $y>0$ coprime to 3, $a\ge14$, $b\ge12$ and $R=2^b/3^a$ in $[72,144]$,
+at least one of the following holds for some $k\in\{0,\ldots,14\}$.
+
+* From $\lfloor Ry\rfloor-k$ one reaches $y$ with counts $(a,b)$.
+* From $\lfloor R(3y+1)/3\rfloor-k$ one reaches $3y+1$ with counts $(a+1,b)$.
+
+Here Lean computes the 12 rounds directly. Its independent checker
+uses a grid denominator $200\cdot 3^{12}$, rounds pullbacks inward,
+and discards intervals starting above 16. At a halving it intersects
+both possible successor rows modulo 1024. The invariant $133C\le100R$
+for offset $C$ is preserved after taking either first step. At the
+base it implies $R\ge133/200$ since $C\ge1/2$. The cover test permits
+missing residues $0,227,512$ only. The two integer parts differ by
+24 to 48, so at least one has a covered residue. The probabilistic
+limiting speed theorem itself is outside this formalization.
