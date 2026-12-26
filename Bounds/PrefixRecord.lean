@@ -67,17 +67,17 @@ lemma cross_any (hs : 0 < s) (q : Trace x a M y e)
   · rw [slope_add]
     linarith only [hlo]
 
-theorem force_any {S : ℝ} (hs : 0 < S)
-    (q : Trace (input 0 M d y) a M z e)
-    (guard : ∀ {a' b' y' e'}, Trace (input 0 M d y) a' b' y' e' → b' ≤ M → e' ≤ e →
+theorem force_any {G : ℕ} {S : ℝ} (hs : 0 < S)
+    (q : Trace (input G M d y) a M z e)
+    (guard : ∀ {a' b' y' e'}, Trace (input G M d y) a' b' y' e' → b' ≤ M → e' ≤ e →
       S ≤ slope a' b')
-    (hx : 0 < input 0 M d y)
-    (hbar : 2 ≤ S * input 0 M d y)
+    (hx : 0 < input G M d y)
+    (hbar : 2 ≤ S * input G M d y)
     (w : Trace z i j 1 f) (s : Setting D 0 t p) (hh : 0 < h)
     (htime : D*log 2 ≤ (1+p-D*drift p)*h)
-    (good : ¬ Bad (Price.Cut t p h) 0 M d h T y) (hT : a+M+i+j ≤ T) :
+    (good : ¬ Bad (Price.Cut t p h) G M d h T y) (hT : a+M+i+j ≤ T) :
     (a:ℝ)+M +
-    D*(log (input 0 M d y) + log (S) - (h+3:ℝ)*log 2)
+    D*(log (input G M d y) + log (S) - (h+3:ℝ)*log 2)
     ≤ (a:ℝ)+M+i+j := by
   obtain ⟨u,v,z',g₁,k,l,g₂,m,q',hu,hv,hh'⟩ := cross_any hs q guard hx hbar w
   have hg : ¬ Hit (Price.Cut t p h) (k+l) (2^h) z' := by
