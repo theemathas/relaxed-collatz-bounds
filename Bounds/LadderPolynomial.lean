@@ -145,19 +145,20 @@ private theorem last_large {s : Finset ℕ} {n : ℕ} {p : ℕ → ℤ} {T r : �
     have hle : i ≤ k := le_max' A i (mem_filter.mpr ⟨hi,h0⟩)
     simp [Nat.choose_eq_zero_of_lt (lt_of_le_of_ne hle hik)]
 
-/-- If the gap G is large compared to the coefficient and sample
-errors and if there are more coefficient lists than moment lists,
-there cannot be a dense set of near-multiples. -/
-theorem forbidden {s : Finset ℕ} {n m e P G W h A : ℕ} {T r : ℚ}
+/-- A polynomial on the good positions violating the size versus
+order tradeoff rules out simultaneous near-multiples. -/
+theorem forbidden_of_polynomial {s : Finset ℕ} {n m e P G W h A : ℕ} {T r : ℚ}
     (hs : s ⊆ range n) (he : s.card ≤ m+e)
-    (hsize : (P+2*n)*m < P*s.card)
+    (hpoly : ∃ p : ℕ → ℤ, (∃ i ∈ s, p i ≠ 0) ∧
+      (∀ i ∈ s, |(p i:ℚ)| ≤ 2^P) ∧
+      ∀ j, j < m → moment s (fun i => (p i:ℚ)) j = 0)
     (hg : ∀ i ∈ s, Near G W (T * r^i))
     (hr : 1 < r) (hr' : 2^h * (r-1) ≤ 1) (hl : 1 ≤ 2^(h+2) * ((r-1)/r))
     (hT : |T| ≤ 2^A) (hbig : 2^(P+W+2*n) < T)
     (hgap : (h+2)*e + A + P + 4*n ≤ h*m)
     (hwide : (h+2)*(e+1) + 7*n + (P+W+2*n) + 2 ≤ G) :
     False := by
-  obtain ⟨p,hp0,hp,hm⟩ := polynomial hs hsize
+  obtain ⟨p,hp0,hp,hm⟩ := hpoly
   have hT0 : 0 ≤ T := le_trans (by positivity) hbig.le
   have small : ∀ k < n, |tilted s (fun i => (p i:ℚ)) T r k| ≤ 2^(P+W+2*n) := by
     intro k
@@ -172,5 +173,19 @@ theorem forbidden {s : Finset ℕ} {n m e P G W h A : ℕ} {T r : ℚ}
       exact round_small (near_tilt hs hp hg k) (by omega) hwide hu
   obtain ⟨k,hk,hle⟩ := last_large hs hp0 hT0 hr.le
   exact hbig.not_ge (hle.trans (small k hk))
+
+/-- If the gap G is large compared to the coefficient and sample
+errors and if there are more coefficient lists than moment lists,
+there cannot be a dense set of near-multiples. -/
+theorem forbidden {s : Finset ℕ} {n m e P G W h A : ℕ} {T r : ℚ}
+    (hs : s ⊆ range n) (he : s.card ≤ m+e)
+    (hsize : (P+2*n)*m < P*s.card)
+    (hg : ∀ i ∈ s, Near G W (T * r^i))
+    (hr : 1 < r) (hr' : 2^h * (r-1) ≤ 1) (hl : 1 ≤ 2^(h+2) * ((r-1)/r))
+    (hT : |T| ≤ 2^A) (hbig : 2^(P+W+2*n) < T)
+    (hgap : (h+2)*e + A + P + 4*n ≤ h*m)
+    (hwide : (h+2)*(e+1) + 7*n + (P+W+2*n) + 2 ≤ G) :
+    False := by
+  exact forbidden_of_polynomial hs he (polynomial hs hsize) hg hr hr' hl hT hbig hgap hwide
 
 end Bounds.Ladder

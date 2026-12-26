@@ -109,12 +109,12 @@ private theorem gap_exponent {d u : ℕ} {r : ℚ}
   · have h₂ : (1:ℚ) ≤ 2^d := one_le_pow₀ (by norm_num)
     linarith [mul_le_mul_of_nonneg_right h₂ (sub_nonneg.mpr hr.le)]
 
-private theorem sample_budget {s N m : ℕ} (hs : 3 ≤ s)
-    (hN : N = 2^(s^2)) (hm : 2^(4*s^2) ≤ m) :
+private theorem sample_budget {s d N m : ℕ} (hs : 3 ≤ s) (hd : s ≤ d)
+    (hN : N = 2^d) (hm : 2^(4*d) ≤ m) :
     (2*N+3)*s ≤ m := by
   have hsN : s ≤ N := by
     rw [hN]
-    exact (Nat.le_self_pow (by decide : 2 ≠ 0) s).trans (s^2).lt_two_pow_self.le
+    exact hd.trans d.lt_two_pow_self.le
   have h3N : 3*N ≤ N*N := Nat.mul_le_mul_right _ (le_trans hs hsN)
   have h4N : N*N*N ≤ N^4 := by
     rw [show N*N*N = N^3 by ring]
@@ -122,18 +122,18 @@ private theorem sample_budget {s N m : ℕ} (hs : 3 ≤ s)
   calc
     _ ≤ N*N*N := Nat.mul_le_mul (by omega) hsN
     _ ≤ N^4 := h4N
-    _ = 2^(4*s^2) := by rw [hN,mul_comm 4 _,pow_mul]
+    _ = 2^(4*d) := by rw [hN,mul_comm 4 _,pow_mul]
     _ ≤ m := hm
 
 /-- The orientations are kept explicit so a sample can be reversed
 without taking negative powers. -/
-theorem grid_step {s m : ℕ} (hs : 3 ≤ s) (hm : 2^(4*s^2) ≤ m) :
+theorem grid_step_of_degree {s d m : ℕ} (hs : 3 ≤ s) (hd : s ≤ d) (hm : 2^(4*d) ≤ m) :
     ∃ (t v h : ℕ) (r : ℚ),
-      v*s ≤ m ∧ h*s ≤ m ∧ s^2 ≤ h ∧
+      v*s ≤ m ∧ h*s ≤ m ∧ d ≤ h ∧
       1 < r ∧ r ≤ 2 ∧ 2^h*(r-1) ≤ 1 ∧ 1 ≤ 2^(h+2)*((r-1)/r) ∧
       (ratio t v = r ∨ ratio t v * r = 1) := by
-  let N := 2^(s^2)
-  have hbudget := sample_budget (N := N) hs rfl hm
+  let N := 2^d
+  have hbudget := sample_budget (N := N) hs hd rfl hm
   obtain ⟨t,v,ht,hv,hne,h₁,h₂⟩ := step_ratio N
   have hv' : v*s ≤ m := (Nat.mul_le_mul_right s hv).trans hbudget
   have hspec : ∃ r : ℚ, 1 < r ∧ (N:ℚ)*(r-1) ≤ 1 ∧
@@ -152,13 +152,20 @@ theorem grid_step {s m : ℕ} (hs : 3 ≤ s) (hm : 2^(4*s^2) ≤ m) :
           _ ≤ _ := by rw [← pow_mul]; exact Nat.pow_le_pow_right (by decide) (by omega)
       exact ratio_gap (p:=2^v) (by positivity) hu (by simp [ratio]) hgt
   obtain ⟨r,hr,ha,hb,hw⟩ := hspec
-  have hN : s^2 ≤ 2*N+3 := by
-    have : s^2 ≤ N := (s^2).lt_two_pow_self.le
+  have hN : d ≤ 2*N+3 := by
+    have : d ≤ N := d.lt_two_pow_self.le
     omega
-  have ha' : 2^(s^2)*(r-1) ≤ 1 := by simpa [N] using ha
+  have ha' : 2^d*(r-1) ≤ 1 := by simpa [N] using ha
   obtain ⟨h,h₁,h₂,h₃,h₄⟩ := gap_exponent hr ha' hb hN
   have hn : (1:ℚ) ≤ N := by exact_mod_cast (show 1 ≤ N by exact Nat.one_le_pow _ _ (by decide))
   have hr' : r ≤ 2 := by linarith [mul_le_mul_of_nonneg_right hn (sub_nonneg.mpr hr.le)]
   exact ⟨t,v,h,r,hv',(Nat.mul_le_mul_right _ h₂).trans hbudget,h₁,hr,hr',h₃,h₄,hw⟩
+
+theorem grid_step {s m : ℕ} (hs : 3 ≤ s) (hm : 2^(4*s^2) ≤ m) :
+    ∃ (t v h : ℕ) (r : ℚ),
+      v*s ≤ m ∧ h*s ≤ m ∧ s^2 ≤ h ∧
+      1 < r ∧ r ≤ 2 ∧ 2^h*(r-1) ≤ 1 ∧ 1 ≤ 2^(h+2)*((r-1)/r) ∧
+      (ratio t v = r ∨ ratio t v * r = 1) := by
+  exact grid_step_of_degree hs (Nat.le_self_pow (by decide : 2 ≠ 0) s) hm
 
 end Bounds.Ladder
