@@ -6,22 +6,25 @@ open RelaxedCollatz
 /-- Append local words until a gain or another shadow appears. The two
 invariants encode the initial offset loss r₀/2 using only r and r₀ ≥ 1/128.
 Each recursive call gains at least 1/128000 in the running ratio. -/
-theorem continue_path (localRule : LocalRule) (replaceRule : ReplaceRule)
-    {x : ℕ} (hx : 50000 ≤ x) (hx4 : x%4 = 3)
-    {d : ℚ} (hd : 1 ≤ d) (hd' : d ≤ 5/2)
+theorem stage (localRule : LocalRule) {x : ℕ}
+    {d : ℚ} (hd' : d ≤ 5/2)
     (fuel : ℕ) {a b y : ℕ} (p : Runs x a b y) (ha : 12 ≤ a)
     (hl : 1/128 ≤ ratio a b)
     (hf : 1001/1000 ≤ ratio a b + fuel/128000)
     (h1 : (x:ℚ)+d-ratio a b/2 ≤ ratio a b*y)
     (h2 : ratio a b*y ≤ (x:ℚ)+d+3*ratio a b-7/256) :
-    ∃ d' : ℚ, d+1/256 ≤ d' ∧ Outcome x (a+b + 200*fuel + 307) d' := by
+    ∃ i h : ℕ, i+h ≤ a+b + 200*fuel + 207 ∧ h ≤ b + 200*fuel + 207 ∧
+      ((∃ z, Runs x i h z ∧ 1001/1000 ≤ ratio i h ∧
+          ratio i h*z ≤ (x:ℚ)+8+3*ratio i h) ∨
+        (∃ (d' : ℚ) (w : ℕ), d+1/256 ≤ d' ∧ d' ≤ 8 ∧ 12 ≤ i ∧
+          1 ≤ ratio i h ∧ ratio i h ≤ 2 ∧ (x:ℚ)+d' = ratio i h * 2^19 * w)) := by
   induction fuel generalizing a b y with
   | zero =>
     simp only [Nat.cast_zero,zero_div,add_zero] at hf
-    exact ⟨d+1/256,le_rfl,.inl (finish hx p (by omega) hf (by linarith))⟩
+    exact ⟨a,b,by omega,by omega,.inl ⟨y,p,hf,by linarith⟩⟩
   | succ fuel ih =>
     by_cases hg : 1001/1000 ≤ ratio a b
-    · exact ⟨d+1/256,le_rfl,.inl (finish hx p (by omega) hg (by linarith))⟩
+    · exact ⟨a,b,by omega,by omega,.inl ⟨y,p,hg,by linarith⟩⟩
     have hr := ratio_pos a b
     rcases localRule y with ⟨i,j,z,q,hq,hs,he,he'⟩ | ⟨i,j,e,⟨hi,he,he',hs,w,hw⟩,_⟩
     · have gain : ratio a b + 1/128000 ≤ ratio (a+i) (b+j) := by
@@ -37,8 +40,8 @@ theorem continue_path (localRule : LocalRule) (replaceRule : ReplaceRule)
       have U : ratio (a+i) (b+j)*z ≤ (x:ℚ)+d+3*ratio (a+i) (b+j)-7/256 := by
         rw [ratio_append]
         linarith [mul_le_mul_of_nonneg_left he' hr.le]
-      obtain ⟨d',hn,hout⟩ := ih (p.append q) (by omega) low fg L U
-      exact ⟨d',hn,hout.weaken (by omega)⟩
+      obtain ⟨I,H,hi,hj,hout⟩ := ih (p.append q) (by omega) low fg L U
+      exact ⟨I,H,by omega,by omega,hout⟩
     · let d' := ratio a b * (y+e) - x
       have progress : d+1/256 ≤ d' := by
         unfold d'
@@ -54,8 +57,22 @@ theorem continue_path (localRule : LocalRule) (replaceRule : ReplaceRule)
         rw [ratio_append]
         linarith [mul_le_mul_of_nonneg_left hs hr.le]
       obtain ⟨h,W,hb,ht,ht',eq'⟩ := normalize low eq
-      have out := replaceRule x (a+i) h W d' hx hx4 (by omega) ht ht' (by linarith) cap eq'
-      exact ⟨d',progress,out.weaken (by omega)⟩
+      exact ⟨a+i,h,by omega,by omega,.inr ⟨d',W,progress,cap,by omega,ht,ht',eq'⟩⟩
+
+theorem continue_path (localRule : LocalRule) (replaceRule : ReplaceRule)
+    {x : ℕ} (hx : 50000 ≤ x) (hx4 : x%4 = 3)
+    {d : ℚ} (hd : 1 ≤ d) (hd' : d ≤ 5/2)
+    (fuel : ℕ) {a b y : ℕ} (p : Runs x a b y) (ha : 12 ≤ a)
+    (hl : 1/128 ≤ ratio a b)
+    (hf : 1001/1000 ≤ ratio a b + fuel/128000)
+    (h1 : (x:ℚ)+d-ratio a b/2 ≤ ratio a b*y)
+    (h2 : ratio a b*y ≤ (x:ℚ)+d+3*ratio a b-7/256) :
+    ∃ d' : ℚ, d+1/256 ≤ d' ∧ Outcome x (a+b + 200*fuel + 307) d' := by
+  obtain ⟨i,h,hi,_,result⟩ := stage localRule hd' fuel p ha hl hf h1 h2
+  rcases result with ⟨z,g,hr,he⟩ | ⟨d',w,hp,cap,h12,ht,ht',eq⟩
+  · exact ⟨d+1/256,le_rfl,.inl (finish hx g (by omega) hr he)⟩
+  · have out := replaceRule x i h w d' hx hx4 h12 ht ht' (by linarith) cap eq
+    exact ⟨d',hp,out.weaken (by omega)⟩
 
 /-- Bound the loop cost using the input at the start of this decrease. -/
 theorem log_bound {x y : ℕ} {r d : ℚ} (hx : 50000 ≤ x) (hd : d ≤ 5/2)

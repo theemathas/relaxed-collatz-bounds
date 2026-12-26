@@ -24,14 +24,27 @@ theorem rectTest_sound {k u : ℕ} {leaf : Rectangle}
   obtain ⟨i,hi,rfl⟩ := Array.mem_iff_getElem.mp hw
   exact Witness.sound (Array.all_eq_true.mp hrows i hi)
 
-/-- The rectangle check suffices for the replacement at all exponents. -/
-theorem replace_of_check {xs : List (ℕ × Rectangle)} (hc : replaceOK xs = true) :
-    ReplaceRule := by
-  intro x i h w d hx hx4 hi ht ht' hd hd' he
+/-- The pointwise criterion holds throughout the rectangle at every
+residue congruent to three modulo four. -/
+def ChoiceRule : Prop :=
+  ∀ x : ℕ, x%4 = 3 → ∀ t d : ℚ, 1 ≤ t → t ≤ 2 → 1 ≤ d → d ≤ 8 →
+    ∃ k, Choice k (x%2^k) t d
+
+theorem choices_of_check {xs : List (ℕ × Rectangle)} (hc : replaceOK xs = true) :
+    ChoiceRule := by
+  intro x hx4 t d ht ht' hd hd'
   unfold replaceOK at hc
   obtain ⟨ys,hy⟩ := Option.isSome_iff_exists.mp hc
   obtain ⟨k,a,ha⟩ := tree_sound hy (show x%2^2 = 3 from hx4)
-  exact Choice.sound hx hi ht hd' he (rectTest_sound ha ht ht' hd hd')
+  exact ⟨k,rectTest_sound ha ht ht' hd hd'⟩
+
+theorem ChoiceRule.replace (rule : ChoiceRule) : ReplaceRule := by
+  intro x i h w d hx hx4 hi ht ht' hd hd' he
+  obtain ⟨_,ch⟩ := rule x hx4 _ d ht ht' hd hd'
+  exact Choice.sound hx hi ht hd' he ch
+
+theorem replace_of_check {xs : List (ℕ × Rectangle)} (hc : replaceOK xs = true) :
+    ReplaceRule := (choices_of_check hc).replace
 
 open RelaxedCollatz.Certificate (numbers)
 

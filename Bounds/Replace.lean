@@ -37,10 +37,13 @@ theorem lift_suffix {z m p q c v : ℕ}
   field_simp
   linarith [mul_le_mul_of_nonneg_left h (by positivity : (0:ℚ) ≤ 2^q)]
 
-theorem Choice.sound {x i h k w : ℕ} {d : ℚ}
+theorem Choice.lift {x i h k w : ℕ} {d : ℚ}
     (hx : 50000 ≤ x) (hi : 12 ≤ i) (hl : 1 ≤ ratio i h)
     (hd : d ≤ 8) (he : (x:ℚ)+d = ratio i h * 2^19 * w)
-    (hc : Choice k (x%2^k) (ratio i h) d) : Outcome x (i+h+100) d := by
+    (hc : Choice k (x%2^k) (ratio i h) d) :
+    ∃ a b y, Runs x a b y ∧ a+b ≤ i+h+100 ∧ b ≤ h+19 ∧
+      ((1001/1000 ≤ ratio a b ∧ ratio a b * y ≤ x+8+3*ratio a b) ∨
+       (d ≤ 5/2 ∧ 12 ≤ a ∧ 151/1000 ≤ ratio a b ∧ (x:ℚ)+d = ratio a b * (y+1))) := by
   obtain ⟨a,b,m,ha,ha',hb,hm,hf,ho⟩ := hc
   let W := 2^(19-b)*(3^a*w)
   have hw : W%3 = 0 :=
@@ -65,16 +68,14 @@ theorem Choice.sound {x i h k w : ℕ} {d : ℚ}
   rw [← ratio_append] at hf
   obtain ⟨z,p,hz⟩ := Accept.shift (by omega) (by omega) (by omega) rfl hm hw eq hf
   rcases ho with ⟨rfl,hd',hr⟩ | ⟨j,q,c,v,hj,hq,hword,hc,hr⟩
-  · right
-    refine ⟨hd',i+a,h+b,z,p,by omega,by omega,?_,?_⟩
+  · refine ⟨i+a,h+b,z,p,by omega,by omega,.inr ⟨hd',by omega,?_,?_⟩⟩
     · rwa [ratio_append]
     · rwa [← hz,Nat.cast_add,Nat.cast_one] at eq
   · have hdiv : 2^q ∣ z+m := by
       rw [hz]
       exact dvd_mul_of_dvd_left (pow_dvd_pow 2 (by omega : q ≤ 19-b)) _
     obtain ⟨y,ps,hy⟩ := lift_suffix hdiv hword hc
-    left
-    apply finish hx (p.append ps) (by omega)
+    refine ⟨_,_,_,p.append ps,by omega,by omega,.inl ⟨?_,?_⟩⟩
     · rwa [ratio_append,ratio_append i h]
     · have hs := ratio_pos (i+a) (h+b)
       have hle := mul_le_mul_of_nonneg_left hy hs.le
@@ -82,5 +83,14 @@ theorem Choice.sound {x i h k w : ℕ} {d : ℚ}
       rw [ratio_append]
       have hp := ratio_pos j q
       linarith [mul_pos hs hp]
+
+theorem Choice.sound {x i h k w : ℕ} {d : ℚ}
+    (hx : 50000 ≤ x) (hi : 12 ≤ i) (hl : 1 ≤ ratio i h)
+    (hd : d ≤ 8) (he : (x:ℚ)+d = ratio i h * 2^19 * w)
+    (hc : Choice k (x%2^k) (ratio i h) d) : Outcome x (i+h+100) d := by
+  obtain ⟨a,b,y,p,cost,_,h⟩ := hc.lift hx hi hl hd he
+  rcases h with ⟨hr,hg⟩|⟨hd',hr⟩
+  · exact .inl (finish hx p cost hr hg)
+  · exact .inr ⟨hd',a,b,y,p,cost,hr⟩
 
 end Bounds

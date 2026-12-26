@@ -4,8 +4,10 @@ import Bounds.Rectangles
 
 namespace Bounds
 
-theorem replaceRule : ReplaceRule :=
-  replace_of_check (xs:=parseRects (include_str "../.lake/inputs/rectangles.txt"))
+theorem choiceRule : ChoiceRule :=
+  choices_of_check (xs:=parseRects (include_str "../.lake/inputs/rectangles.txt"))
     (by native_decide)
+
+theorem replaceRule : ReplaceRule := choiceRule.replace
 
 end Bounds

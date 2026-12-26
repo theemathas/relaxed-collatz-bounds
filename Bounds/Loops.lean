@@ -148,7 +148,8 @@ theorem loop_of_check (hc : loopsOK = true) : LoopRule := by
     linear_combination -hz'
 
 /-- The small loop table and fifteen phase intervals. -/
-theorem loopRule : LoopRule :=
-  loop_of_check (by native_decide)
+theorem loops_verified : loopsOK = true := by native_decide
+
+theorem loopRule : LoopRule := loop_of_check loops_verified
 
 end Bounds
