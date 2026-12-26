@@ -145,3 +145,13 @@ Lean theorems toward the second session's results.
   interval. Proved variable-budget upper bounds and a finite comparison
   recovering all cap thresholds on random lifts. Compiled the ordinary
   Collatz equivalence. Added a tensor obstruction.
+* 09:00–09:16. Checked the extra-clock Fourier estimate and joint
+  projection by binary pairs, binomial shifts and Parseval. Proved
+  the integer orbit comparison and the resampling recursion, then
+  bounded every moment of the shortest exceptional suffix.
+* 09:16–09:32. Proved a uniform power tail for the ordinary minimum
+  and stretched exponential moments including a logarithmic gain.
+  Added the real interpolation estimate. Quantified paired Fourier
+  decay with extra trits, then proved ordinary visits with square-root
+  clock tolerance in arbitrary small ternary progressions. Started
+  independent Lean regeneration in a fresh tree.

@@ -116,4 +116,3 @@ relation $q_j=p_{j+1}-(x-y)q_{j+1}$ gives $|q_j|\le2A$ by descending
 induction since $|x-y|\le1/16$. Reconstructing at $x$ by induction on
 the size $T$ of the remaining multiset yields
 $|p_j(x)|\le16^j(2\epsilon+A4^{-T})$. Apply this with $j=S,T=MS$.
-
