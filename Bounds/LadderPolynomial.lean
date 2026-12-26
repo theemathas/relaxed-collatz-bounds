@@ -79,7 +79,7 @@ theorem polynomial {s : Finset ℕ} {n m P : ℕ} (hs : s ⊆ range n)
 def Near (G W : ℕ) (x : ℚ) : Prop :=
   ∃ z : ℤ, |x - 2^G * z| ≤ 2^W
 
-private theorem near_tilt {s : Finset ℕ} {n P G W : ℕ} {p : ℕ → ℤ} {T r : ℚ}
+theorem near_tilt {s : Finset ℕ} {n P G W : ℕ} {p : ℕ → ℤ} {T r : ℚ}
     (hs : s ⊆ range n) (hp : ∀ i ∈ s, |(p i:ℚ)| ≤ 2^P)
     (hg : ∀ i ∈ s, Near G W (T * r^i)) (k : ℕ) :
     Near G (P+W+2*n) (tilted s (fun i => (p i:ℚ)) T r k) := by
@@ -100,11 +100,11 @@ private theorem near_tilt {s : Finset ℕ} {n P G W : ℕ} {p : ℕ → ℤ} {T 
   convert exp_mul (exp_mul (hp i hi) (hz i hi)) (choose_bound (hs hi) k) using 2
   ring
 
-private theorem cast_big {z : ℤ} (hz : z ≠ 0) : (1:ℚ) ≤ |(z:ℚ)| := by
+theorem cast_big {z : ℤ} (hz : z ≠ 0) : (1:ℚ) ≤ |(z:ℚ)| := by
   have h : 1 ≤ |z| := by have := abs_pos.mpr hz; omega
   exact_mod_cast h
 
-private theorem round_small {x : ℚ} {G W A : ℕ}
+theorem round_small {x : ℚ} {G W A : ℕ}
     (h : Near G W x) (hW : W ≤ A) (hA : A+2 ≤ G)
     (hx : |x| ≤ 2^A) : |x| ≤ 2^W := by
   obtain ⟨z,hz⟩ := h
@@ -121,7 +121,7 @@ private theorem round_small {x : ℚ} {G W A : ℕ}
   exfalso
   linarith [show 0 < (2:ℚ)^A by positivity]
 
-private theorem last_large {s : Finset ℕ} {n : ℕ} {p : ℕ → ℤ} {T r : ℚ}
+theorem last_large {s : Finset ℕ} {n : ℕ} {p : ℕ → ℤ} {T r : ℚ}
     (hs : s ⊆ range n) (hp : ∃ i ∈ s, p i ≠ 0)
     (hT : 0 ≤ T) (hr : 1 ≤ r) :
     ∃ k < n, T ≤ |tilted s (fun i => (p i:ℚ)) T r k| := by

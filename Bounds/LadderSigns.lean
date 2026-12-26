@@ -265,4 +265,30 @@ theorem moment_cuts {s : Finset ℕ} {n m e : ℕ} {p : ℕ → ℚ}
   · simp [hm j hlt]
   · simpa using hW j (by omega) (mem_range.mp hj)
 
+/-- On an interval of length e we need at most e factors, regardless
+of what the initial coefficients were. -/
+theorem interval_cuts {x : ℕ → ℚ} {n m e : ℕ}
+    (h₁ : ∀ i, i < m → x i = 0)
+    (h₂ : ∀ i, m+e ≤ i → x i = 0) :
+    ∃ S : Finset ℕ, S ⊆ range n ∧ S.card ≤ e ∧
+      ∀ i ∈ range n, 0 ≤ x i * weight S i := by
+  have aux (i k : ℕ) (b : ℚ) (ha : Alt x i b (k+1)) : i + k < m+e := by
+    induction k generalizing i b with
+    | zero =>
+      obtain ⟨j,hj,hx,_⟩ := ha
+      by_contra! h
+      rw [h₂ j (by omega), mul_zero] at hx
+      exact (lt_irrefl _) hx
+    | succ k ih =>
+      obtain ⟨j,hj,_,ht⟩ := ha
+      have := ih _ _ ht
+      omega
+  have h : ¬Alt x m (-1) (e+1) := fun ha => (lt_irrefl _) (aux _ _ _ ha)
+  obtain ⟨S,hc,hS,hW⟩ := cuts (n := n) (b := 1) h
+  refine ⟨S, fun j hj => mem_range.mpr (hS j hj).2,hc,?_⟩
+  intro j hj
+  by_cases hlt : j < m
+  · simp [h₁ j hlt]
+  · simpa using hW j (by omega) (mem_range.mp hj)
+
 end Bounds.Ladder

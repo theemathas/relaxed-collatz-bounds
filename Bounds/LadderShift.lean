@@ -54,10 +54,10 @@ private theorem binom_shift {u j n : ℕ} {r : ℚ}
         field_simp
       · simp [Nat.choose_eq_zero_of_lt (by omega : u < j)]
 
-private def shiftedTilt (s : Finset ℕ) (p : ℕ → ℚ) (T r : ℚ) (i : ℕ) :=
+def shiftedTilt (s : Finset ℕ) (p : ℕ → ℚ) (T r : ℚ) (i : ℕ) :=
   T * moment s p i * (r-1)^i
 
-private theorem tilt_shift {s : Finset ℕ} {n j : ℕ} {r : ℚ}
+theorem tilt_shift {s : Finset ℕ} {n j : ℕ} {r : ℚ}
     (hs : s ⊆ range n) (hr : 1 < r) (hj : j < n)
     (p : ℕ → ℚ) (T : ℚ) :
     moment (range n) (shiftedTilt s p T r) j =

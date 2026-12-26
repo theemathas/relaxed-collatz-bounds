@@ -199,4 +199,27 @@ theorem slide {x : ℕ → ℚ} {S : Finset ℕ} {j k n : ℕ} {E : ℚ}
       mul_le_mul_of_nonneg_left ((le_abs_self _).trans hup) (by positivity)
     _ = _ := by ring
 
+/-- Recover one entry from a window of consecutive moments. -/
+theorem bound_entry {x : ℕ → ℚ} {j m n e : ℕ} {E : ℚ}
+    (h₁ : ∀ i, i < m → x i = 0)
+    (h₂ : ∀ i, m+e ≤ i → x i = 0)
+    (hj : j ≤ m) (he : j+e < n) (hm : m < n)
+    (hw : ∀ u, j ≤ u → u ≤ j+e → |moment (range n) x u| ≤ E) :
+    |x m| ≤ 2^(7*n) * E := by
+  obtain ⟨S,hS,hc,hx⟩ := interval_cuts (n:=n) h₁ h₂
+  have hup := weighted_upper (x:=x) (j:=j) hS (by omega)
+    (fun i hi hi' => hw i hi (by omega))
+  have hterm := compare_term hS hm hj (hx m (mem_range.mpr hm))
+  rw [Nat.choose_self, Nat.cast_one, mul_one] at hterm
+  have hnonneg : ∀ i ∈ range n,
+      0 ≤ x i * weight S i * i.choose j := fun i hi =>
+    mul_nonneg (hx i hi) (by positivity)
+  have hlo : x m * weight S m * m.choose j ≤ weighted n x S j :=
+    single_le_sum hnonneg (mem_range.mpr hm)
+  have hn : 0 < n := by omega
+  apply le_of_mul_le_mul_left _ (show (0:ℚ) < (8*n:ℚ)^S.card by positivity)
+  rw [mul_left_comm _ (2^(7*n))]
+  exact hterm.trans (mul_le_mul_of_nonneg_left
+    (hlo.trans ((le_abs_self _).trans hup)) (by positivity))
+
 end Bounds.Ladder
