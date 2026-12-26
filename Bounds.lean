@@ -11,6 +11,7 @@ import Bounds.Backward
 import Bounds.InvQuad
 import Bounds.Signed
 import Bounds.Subquadratic
+import Bounds.Density
 
 /-! Quantitative relaxed Collatz bounds. The finite local, loop and
 replacement certificates have been checked in the corresponding modules. -/

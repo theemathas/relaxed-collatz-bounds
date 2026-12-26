@@ -37,9 +37,11 @@ example : ∃ C : ℕ, ∀ x : ℕ, 2 ≤ x →
   exact ⟨C, fun x hx => ⟨tau x,h x hx,tau_attained (by omega)⟩⟩
 
 -- Reject any proof dependency beyond the standard logical axioms and
--- Lean's native evaluation. The first three checks allow no native trust.
+-- Lean's native evaluation. A false flag excludes native trust.
 run_cmd do
   for (name, allowNative) in [
+      (``Bounds.Density.ordinary_of_quadratic,false), (``Bounds.Density.ordinary_finish,true),
+      (``Bounds.Density.ordinary_prefix,true), (``Bounds.Density.tau_density,true),
       (``Bounds.Compression.eliminate,false), (``Bounds.Compression.modular_count,false),
       (``Bounds.Compression.few_scales,false), (``Bounds.sparseBlocks,true),
       (``Bounds.runs_of_sparse,false), (``Bounds.subquadratic_of_sparse,true), (``Bounds.tau_subquadratic,true),
@@ -138,3 +140,15 @@ example : ∀ d : ℕ, ∃ N : ℕ, ∀ x : ℕ, N ≤ x →
   intro d
   obtain ⟨N,h⟩ := tau_subquadratic d
   exact ⟨N+1,fun x hx => ⟨tau x,tau_attained (by omega),h x (by omega)⟩⟩
+
+-- Natural density, with operation counts and explicit exception placement.
+#print Bounds.Density.Trace
+#print Bounds.Density.OrdinaryFinish
+#print Bounds.Density.Rare
+#print Bounds.Density.ZeroDensity
+#check Bounds.Density.ordinary_prefix
+#check Bounds.Density.tau_density
+#print axioms Bounds.Density.ordinary_of_quadratic
+#print axioms Bounds.Density.ordinary_finish
+#print axioms Bounds.Density.ordinary_prefix
+#print axioms Bounds.Density.tau_density
