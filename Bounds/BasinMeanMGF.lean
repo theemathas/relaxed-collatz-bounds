@@ -1,0 +1,90 @@
+import Bounds.BasinMeanScale
+
+/-!
+# Exponential moments at a controlled block scale
+
+The estimate works with either sign. The first conditional moment
+uses one of the two stochastic comparisons according to the sign.
+-/
+noncomputable section
+namespace Bounds.BasinMean
+open Real Density
+open scoped Classical
+
+variable {C u s : ℝ} {n m i d : ℕ}
+
+theorem inc_abs (i n d x : ℕ) : |inc i n d x| ≤ n := by
+  unfold inc
+  rw [abs_le]
+  have h := mul_le_mul_of_nonneg_right μ_half (Nat.cast_nonneg (α:=ℝ) n)
+  have h' : (count i n d x:ℝ) ≤ n := by exact_mod_cast count_bound i n d x
+  constructor <;> linarith only [h,h',Nat.cast_nonneg (α:=ℝ) (count i n d x),
+    mul_nonneg μ_nonneg (Nat.cast_nonneg (α:=ℝ) n),Nat.cast_nonneg (α:=ℝ) n]
+
+private theorem mgf_step {f : ℕ → ℝ} (hf : ∀ x, |f x| ≤ u) (hu : u ≤ 1) :
+    avg n (fun x => exp (f x)) ≤ exp (avg n f+u^2) := by
+  have hh (x) : exp (f x) ≤ 1+f x+u^2 := by
+    have h := (le_abs_self _).trans (abs_exp_sub_one_sub_id_le ((hf x).trans hu))
+    have hs := pow_le_pow_left₀ (abs_nonneg _) (hf x) 2
+    rw [sq_abs] at hs
+    linarith only [hs,h]
+  apply (avg_mono n hh).trans
+  rw [avg_plus,avg_plus,avg_const,avg_const]
+  linarith only [add_one_le_exp (avg n f+u^2)]
+
+private theorem mean_inc (hc : 1 ≤ C) (hd : Domination C)
+    (hd' : d < 2^i) (hu : 0 < u) (hs : Control C m (u*m)) :
+    |avg m (inc i m d)| ≤ 10*C*(u*m) := by
+  have h₁ := lower hc hd hd' m
+  have h₂ := (upper i m d).trans hs.bias
+  have h₃ := mul_le_mul_of_nonneg_left hs.first (zero_le_one.trans hc)
+  have h₄ := mul_le_mul_of_nonneg_right hc (show (0:ℝ)≤u*m by positivity)
+  apply abs_le.mpr
+  constructor <;> linarith only [h₁,h₂,h₃,h₄,gap_nn m,show (0:ℝ)≤u*m by positivity]
+
+private theorem inc_mgf (hc : 1 ≤ C) (hd : Domination C)
+    (hu : 0<u) (hu' : u ≤ 1) (hs : Control C m (u*m)) (hd' : d < 2^i)
+    (ht : |s| *m=u) :
+    avg m (fun x => exp (s*inc i m d x)) ≤ exp ((10*C+1)*|s| *u*m) := by
+  have h₁ (x) : |s*inc i m d x| ≤ u := by
+    rw [abs_mul]
+    exact (mul_le_mul_of_nonneg_left (inc_abs ..) (abs_nonneg _)).trans_eq ht
+  apply (mgf_step h₁ hu').trans
+  rw [avg_mul,exp_le_exp]
+  have h₂ := (le_abs_self (s*avg m (inc i m d)))
+  rw [abs_mul] at h₂
+  linarith only [h₂,mul_le_mul_of_nonneg_left (mean_inc hc hd hd' hu hs) (abs_nonneg s),
+    congrArg (·*u) ht]
+
+theorem mgf (hc : 1 ≤ C) (hd : Domination C)
+    (hm : 0 < m) (hu : 0<u) (hu' : u ≤ 1) (hs : Control C m (u*m))
+    (ht : |s| *m=u) (n : ℕ) :
+    avg n (fun x => exp (s*score n x)) ≤ exp ((10*C+1)*|s| *u*n + u) := by
+  induction n using Nat.strong_induction_on with
+  | h n ih =>
+    by_cases hn : n<m
+    · apply le_trans _ (avg_const n _).le
+      apply avg_mono
+      intro x
+      rw [exp_le_exp]
+      have h := (le_abs_self (s*score n x))
+      rw [abs_mul] at h
+      have h' := (score_abs n x).trans (Nat.cast_le (α:=ℝ) |>.mpr hn.le)
+      have hc' := zero_lt_one.trans_le hc
+      linarith only [h,mul_le_mul_of_nonneg_left h' (abs_nonneg s),ht,
+        show (0:ℝ) ≤ (10*C+1)*|s| *u*n by positivity]
+    obtain ⟨i,hi⟩ := Nat.exists_eq_add_of_le (le_of_not_gt hn)
+    rw [add_comm] at hi
+    have hs' := ih i (by omega)
+    rw [hi,avg_split]
+    simp only [score_add,mul_add s,exp_add,avg_mul]
+    apply le_trans (b:=avg i (fun d => exp (s*score i d)*exp ((10*C+1)*|s| *u*m)))
+    · exact avg_local i (fun d hd' => mul_le_mul_of_nonneg_left
+        (inc_mgf hc hd hu hu' hs hd' ht) (exp_pos _).le)
+    rw [avg_mul']
+    apply le_trans (mul_le_mul_of_nonneg_right hs' (exp_pos _).le)
+    rw [←exp_add,←exp_add]
+    push_cast
+    exact le_of_eq (by congr 1;ring)
+
+end Bounds.BasinMean
