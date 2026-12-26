@@ -55,7 +55,7 @@ theorem progression (hc : 1 ≤ C) (hd : Domination C)
     convert contract hc hd hp ih using 1
     ring
 
-private theorem power_scale (hL : 2 ≤ L) (hr : 1/2 ≤ r) (hr' : r < 1) :
+theorem power_scale (hL : 2 ≤ L) (hr : 1/2 ≤ r) (hr' : r < 1) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ n : ℕ, 1 ≤ n →
     ∃ k : ℕ, (L^k)^4 ≤ n ∧ 1 ≤ r^k*(L:ℝ)^k ∧
       r^k*(n:ℝ)^δ ≤ 2 := by

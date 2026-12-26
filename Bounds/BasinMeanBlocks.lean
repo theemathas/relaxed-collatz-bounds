@@ -25,14 +25,14 @@ private theorem pos_square (a b : ℝ) :
   rw [max_eq_left h]
   exact pow_le_pow_left₀ h (by gcongr;exact le_max_left ..) _
 
-private theorem drift_sq {f : ℕ → ℝ} (u : ℝ)
+theorem drift_sq {f : ℕ → ℝ} (u : ℝ)
     (hf : avg n f ≤ 0) (hs : avg n (fun x => (f x)^2) ≤ M) :
     avg n (fun x => (max (u+f x) 0)^2) ≤ (max u 0)^2 + M := by
   apply le_trans (avg_mono n fun x => pos_square u (f x))
   rw [avg_plus,avg_plus,avg_const,avg_mul]
   linarith only [hs,mul_nonpos_of_nonneg_of_nonpos (le_max_right u 0) hf]
 
-private theorem diff_sq (n : ℕ) (f : ℕ → ℝ) (a : ℝ)
+theorem diff_sq (n : ℕ) (f : ℕ → ℝ) (a : ℝ)
     (h : avg n (fun x => (f x)^2) ≤ M) :
     avg n (fun x => (f x-a)^2) ≤ 2*M+2*a^2 := by
   have hh (x) : (f x-a)^2 ≤ 2*(f x)^2 + 2*a^2 := by
@@ -90,7 +90,7 @@ theorem bottom_bound (hc : 1 ≤ C) (hd : Domination C)
     unfold bottom at ih
     linarith only [ih]
 
-private theorem first_moment {f : ℕ → ℝ} (hd : 0 < D)
+theorem first_moment {f : ℕ → ℝ} (hd : 0 < D)
     (hu : avg n (fun x => (f x)^2) ≤ D^2) : avg n f ≤ D := by
   have h := avg_mono n (f:=fun x => 2*D*f x) (g:=fun x => (f x)^2+D^2)
     (fun x => by linarith only [sq_nonneg (f x-D)])
@@ -108,7 +108,7 @@ theorem upper_loss (hD : 0 < D) (hg : gap n ≤ g) (ht : top n g ≤ D^2) :
   rw [avg_plus,avg_const]
   exact add_le_add_right (first_moment hD ht) _
 
-private theorem sq_sides (x g h : ℝ) :
+theorem sq_sides (x g h : ℝ) :
     x^2 ≤ 2*(max (x-g) 0)^2 + 2*(max (h-x) 0)^2 + (2*g^2+2*h^2) := by
   rcases le_total x 0 with hx|hx
   · have he : -x ≤ max (h-x) 0 + -h := by linarith only [le_max_left (h-x) 0]
